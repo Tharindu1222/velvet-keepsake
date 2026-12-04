@@ -61,63 +61,6 @@ export const destinations = [
   "Wadduwa",
 ];
 
-export const locations = [
-  {
-    slug: "galle-fort",
-    title: "Galle Fort",
-    subtitle: "Colonial ramparts, lighthouse views, and golden hour by the sea",
-    badge: "Coastal Heritage",
-    highlight: "UNESCO World Heritage · Southern Coast",
-    image:
-      "https://images.unsplash.com/photo-1748491829292-859b8ba52481?w=1400&q=80",
-  },
-  {
-    slug: "ella",
-    title: "Ella",
-    subtitle: "Misty hills, the Nine Arch Bridge, and endless tea-green horizons",
-    badge: "Hill Country",
-    highlight: "Best light at sunrise",
-    image:
-      "https://images.unsplash.com/photo-1763030597070-6ec70fdea04b?w=1400&q=80",
-  },
-  {
-    slug: "sigiriya",
-    title: "Sigiriya",
-    subtitle: "An ancient rock fortress rising above the central plains",
-    badge: "Cultural Triangle",
-    highlight: "UNESCO World Heritage Site",
-    image:
-      "https://images.unsplash.com/photo-1751247026229-518bfec9b5e6?w=1400&q=80",
-  },
-  {
-    slug: "mirissa",
-    title: "Mirissa",
-    subtitle: "Palm-fringed shores and turquoise water on the southern coast",
-    badge: "Southern Coast",
-    highlight: "Whale season Nov – Apr",
-    image:
-      "https://images.unsplash.com/photo-1580910531902-1112518b26ea?w=1400&q=80",
-  },
-  {
-    slug: "nuwara-eliya",
-    title: "Nuwara Eliya",
-    subtitle: "Rolling tea estates and cool climes — Sri Lanka's Little England",
-    badge: "Hill Country",
-    highlight: "Cool climate, year-round",
-    image:
-      "https://images.unsplash.com/photo-1760533852055-724d3a50dcbd?w=1400&q=80",
-  },
-  {
-    slug: "kandy",
-    title: "Kandy",
-    subtitle: "Sacred temples on the still shores of Kandy Lake",
-    badge: "Cultural Capital",
-    highlight: "Home to the Temple of the Tooth",
-    image:
-      "https://images.unsplash.com/photo-1676360109549-3d0b2bb72aa1?w=1400&q=80",
-  },
-];
-
 export const services = [
   {
     title: "Wedding Photography",
@@ -468,35 +411,84 @@ export const packages = [
 export const testimonials = [
   {
     name: "Dilthi Fernando",
+    photo:
+      "https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=400&q=80",
     quote:
       "An incredible team with a unique style of capturing moments — the edit is perfect, and every frame feels intentional.",
   },
   {
     name: "Imalsha & Shanaka",
+    photo:
+      "https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=400&q=80",
     quote:
       "We had never experienced professional photography until our wedding day. They were the first name that came to mind — and they exceeded it.",
   },
   {
     name: "Dinithi Bandara",
+    photo:
+      "https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=400&q=80",
     quote:
       "Professionalism shines through every picture. The quality, editing, and creativity were amazing and mesmerizing.",
   },
   {
     name: "Thamara Rajawardena",
+    photo:
+      "https://images.unsplash.com/photo-1716388343057-9199e096ffaf?w=400&q=80",
     quote:
       "The photographer you can trust. Efficient, friendly, and albums delivered on time — not years later.",
+  },
+];
+
+// Imagery for the home page sections that are not DB-driven.
+export const homeImages = {
+  introMedia:
+    "https://images.unsplash.com/photo-1748491829292-859b8ba52481?w=2400&q=85",
+  cta: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=2400&q=85",
+  menuBackground:
+    "https://images.unsplash.com/photo-1519741497674-611481863552?w=2000&q=75",
+};
+
+export const bookingSlides = [
+  "https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=1200&q=80",
+  "https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=1200&q=80",
+  "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1200&q=80",
+  "https://images.unsplash.com/photo-1716388343057-9199e096ffaf?w=1200&q=80",
+];
+
+export const categorySlides = [
+  {
+    label: "Weddings",
+    copy: "Elegantly composed, natural frames that reflect your unique love story. From the getting-ready moments to the final dance, candid and classic images are remembered as vividly as they were lived.",
+    image:
+      "https://images.unsplash.com/photo-1519741497674-611481863552?w=1400&q=80",
+  },
+  {
+    label: "Engagement",
+    copy: "Romantic sessions at the island's most scenic spots, from Galle's ramparts to Ella's tea hills and Sigiriya's plains, before the big day arrives.",
+    image:
+      "https://images.unsplash.com/photo-1763030597070-6ec70fdea04b?w=1400&q=80",
+  },
+  {
+    label: "Casual Shoots",
+    copy: "Relaxed, unposed sessions that capture the chemistry between you. Playful, personal and beautifully honest.",
+    image:
+      "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1400&q=80",
   },
 ];
 
 export const insights = [
   {
     slug: "golden-hour-island",
+    image:
+      "https://images.unsplash.com/photo-1583939411023-14783179e581?w=1400&q=80",
     title: "Chasing Golden Hour Across the Island",
     excerpt:
       "Fine art wedding photography that preserves the essence of your love story — elegant, timeless images composed across Sri Lanka's finest light.",
   },
   {
     slug: "timeless-art",
+    image:
+      "https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=1400&q=80",
     title: "Where Your Love Story Becomes Timeless Art",
     excerpt:
       "We transform wedding moments into heirlooms — landscapes, light, and quiet detail composed as lasting art.",

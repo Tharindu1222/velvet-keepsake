@@ -2,7 +2,6 @@ import { getPool } from "@/lib/db";
 import type {
   HeroSlide,
   HeroStat,
-  LocationRow,
   ServiceRow,
   SpotlightRow,
   ShootImage,
@@ -11,26 +10,20 @@ import type {
 import {
   heroSlides as staticHeroSlides,
   heroStats as staticHeroStats,
-  locations as staticLocations,
   services as staticServices,
   spotlight as staticSpotlight,
   packages as staticPackages,
 } from "@/lib/content";
 
+// hero_kicker is shown as the tagline under the logo on the home hero.
 export const defaultHeroSettings: Record<string, string> = {
-  hero_kicker: "Fine Art · Weddings · Island-Wide",
-  hero_heading_line1: "Sri Lanka's Finest",
-  hero_heading_line2: "Wedding Photography,",
-  hero_heading_prefix: "Beautifully Told in",
+  hero_kicker: "Your wedding story, framed beautifully across Sri Lanka.",
 };
 
+// about_intro_image is the photo beside the story text on the About page.
 export const defaultAboutSettings: Record<string, string> = {
-  about_hero_image:
-    "https://images.unsplash.com/photo-1519741497674-611481863552?w=1800&q=80",
   about_intro_image:
     "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1800&q=80",
-  about_services_image:
-    "https://images.unsplash.com/photo-1583939411023-14783179e581?w=1800&q=80",
 };
 
 export async function getHeroSlides(): Promise<HeroSlide[]> {
@@ -68,7 +61,9 @@ export async function getHeroSettings(): Promise<Record<string, string>> {
     const list = rows as { setting_key: string; setting_value: string }[];
     if (list.length > 0) {
       const map = { ...defaultHeroSettings };
-      for (const row of list) map[row.setting_key] = row.setting_value;
+      for (const row of list) {
+        if (row.setting_key in defaultHeroSettings) map[row.setting_key] = row.setting_value;
+      }
       return map;
     }
   } catch {
@@ -93,25 +88,6 @@ export async function getAboutSettings(): Promise<Record<string, string>> {
     // fall through to static fallback
   }
   return defaultAboutSettings;
-}
-
-export async function getLocationsData(): Promise<LocationRow[]> {
-  try {
-    const pool = getPool();
-    const [rows] = await pool.query(
-      "SELECT id, slug, title, subtitle, badge, highlight, image, sort_order FROM locations ORDER BY sort_order ASC, id ASC"
-    );
-    const list = rows as LocationRow[];
-    if (list.length > 0) return list;
-  } catch {
-    // fall through to static fallback
-  }
-  return staticLocations.map((l, i) => ({ id: -1 - i, ...l, sort_order: i }));
-}
-
-export async function getLocationBySlug(slug: string): Promise<LocationRow | null> {
-  const list = await getLocationsData();
-  return list.find((l) => l.slug === slug) ?? null;
 }
 
 export async function getServicesData(): Promise<ServiceRow[]> {

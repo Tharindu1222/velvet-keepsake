@@ -63,7 +63,7 @@ export default function HorizontalScrollGallery({
     >
       <div
         ref={trackRef}
-        className={`flex ${gapClassName} overflow-x-auto px-6 will-change-transform md:overflow-visible lg:px-10`}
+        className={`flex ${gapClassName} overflow-x-auto px-6 will-change-transform md:overflow-visible lg:px-12`}
       >
         {items.map((node, i) => (
           <div key={i} className="relative shrink-0" style={{ width: itemWidth }}>
@@ -73,7 +73,7 @@ export default function HorizontalScrollGallery({
         <div className="shrink-0" style={{ width: "1px" }} aria-hidden />
       </div>
 
-      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-24 bg-gradient-to-l from-[#0A0A0A] to-transparent md:block" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-24 bg-gradient-to-l from-black to-transparent md:block" />
     </div>
   );
 }

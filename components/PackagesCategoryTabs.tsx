@@ -4,6 +4,7 @@ import { useState } from "react";
 import { LuxuryFadeIn } from "@/components/LuxuryFadeIn";
 import PackagesGrid from "@/components/PackagesGrid";
 import SplitHeading from "@/components/SplitHeading";
+import { H2 } from "@/components/home/styles";
 import type { PackageRow } from "@/lib/db";
 
 const CATEGORY_ORDER = ["Special Offer", "Wedding", "Engagement", "Pre-Shoot"];
@@ -57,16 +58,17 @@ export default function PackagesCategoryTabs({ packages }: Props) {
 
   return (
     <>
-      <div className="mt-10 flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap gap-3" role="group" aria-label="Filter packages">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             type="button"
             onClick={() => setActive(tab.key)}
-            className={`border px-5 py-2.5 text-[10px] tracking-[0.2em] uppercase transition ${
+            aria-pressed={active === tab.key}
+            className={`rounded-lg border px-6 py-3 text-base text-white transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
               active === tab.key
-                ? "border-[#E5A93C] bg-[#E5A93C]/10 text-[#E5A93C]"
-                : "border-white/15 text-white/60 hover:border-white/30 hover:text-white"
+                ? "border-white/30 bg-[#202622]"
+                : "border-white/10 bg-white/[0.03] hover:bg-[#202622]"
             }`}
           >
             {tab.label}
@@ -81,19 +83,17 @@ export default function PackagesCategoryTabs({ packages }: Props) {
           <section
             key={category}
             id={CATEGORY_SLUGS[category] ?? slugify(category)}
-            className={`scroll-mt-32 ${i === 0 ? "mt-16" : "mt-24"}`}
+            className={`scroll-mt-32 ${i === 0 ? "mt-16" : "mt-28"}`}
           >
             <LuxuryFadeIn>
-              <p className="text-[11px] tracking-[0.3em] uppercase text-[#E5A93C]">
-                {category}
-              </p>
+              <p className="font-display text-xl italic text-white/75">{category}</p>
             </LuxuryFadeIn>
-            <SplitHeading className="mt-3 font-display text-3xl text-white sm:text-4xl">
+            <SplitHeading className={`mt-3 ${H2}`}>
               {`${category} Packages`}
             </SplitHeading>
             {CATEGORY_INTRO[category] && (
               <LuxuryFadeIn delay={0.08}>
-                <p className="mt-3 max-w-xl text-sm font-light text-[#8E8E93]">
+                <p className="mt-4 max-w-xl text-base leading-6 text-white/85">
                   {CATEGORY_INTRO[category]}
                 </p>
               </LuxuryFadeIn>

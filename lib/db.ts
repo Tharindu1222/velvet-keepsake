@@ -77,17 +77,6 @@ export type SiteSetting = {
   setting_value: string;
 };
 
-export type LocationRow = {
-  id: number;
-  slug: string;
-  title: string;
-  subtitle: string;
-  badge: string;
-  highlight: string;
-  image: string;
-  sort_order: number;
-};
-
 export type ServiceRow = {
   id: number;
   title: string;

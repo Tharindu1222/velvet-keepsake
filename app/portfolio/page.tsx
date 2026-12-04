@@ -1,9 +1,6 @@
-import GalleryGrid from "@/components/GalleryGrid";
 import { LuxuryFadeIn } from "@/components/LuxuryFadeIn";
-import SplitHeading from "@/components/SplitHeading";
-import MagneticButton from "@/components/MagneticButton";
-import TiltCard from "@/components/TiltCard";
-import { getPool, type Photo } from "@/lib/db";
+import PageHero from "@/components/home/PageHero";
+import { CONTAINER } from "@/components/home/styles";
 import { getSpotlightData } from "@/lib/data";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,87 +11,71 @@ export const metadata = {
   title: "Portfolio",
 };
 
-async function getPhotos(): Promise<Photo[]> {
-  try {
-    const pool = getPool();
-    const [rows] = await pool.query(
-      `SELECT id, url, public_id, category, title, alt_text, created_at
-       FROM photos ORDER BY created_at DESC`
-    );
-    return rows as Photo[];
-  } catch {
-    return [];
-  }
+function PinIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className="h-4 w-4 shrink-0"
+      aria-hidden
+    >
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z" />
+      <circle cx="12" cy="10" r="2.4" />
+    </svg>
+  );
 }
 
 export default async function PortfolioPage() {
-  const [photos, spotlight] = await Promise.all([getPhotos(), getSpotlightData()]);
+  const spotlight = await getSpotlightData();
 
   return (
-    <div className="bg-[#0A0A0A] px-6 pb-28 pt-32 lg:px-10">
-      <div className="mx-auto max-w-7xl">
-        <LuxuryFadeIn>
-          <p className="text-[11px] tracking-[0.3em] uppercase text-[#E5A93C]">
-            Portfolio
-          </p>
-        </LuxuryFadeIn>
-        <SplitHeading
-          as="h1"
-          immediate
-          className="mt-4 font-display text-5xl text-white sm:text-6xl"
-        >
-          Our spotlight
-        </SplitHeading>
-        <LuxuryFadeIn delay={0.1}>
-          <p className="mt-4 max-w-xl text-base font-light text-[#8E8E93]">
-            Exclusive pieces of work — click a shoot to see every photo.
-          </p>
-        </LuxuryFadeIn>
+    <div className="bg-black text-white">
+      <PageHero
+        eyebrow="Portfolio"
+        title="Our spotlight"
+        copy="Exclusive pieces of work — click a shoot to see every photo."
+        image={spotlight[0]?.image}
+      />
 
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <section className={CONTAINER}>
+        <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 lg:gap-x-16">
           {spotlight.map((item, i) => (
-            <LuxuryFadeIn key={item.id} delay={i * 0.04}>
-              <Link href={`/portfolio/${item.id}`} className="group block">
-                <TiltCard max={5} className="relative aspect-[3/4] overflow-hidden">
-                  <Image
-                    src={item.image}
-                    alt={item.couple}
-                    fill
-                    sizes="(max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition duration-700 group-hover:scale-[1.06]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/90 via-transparent to-transparent" />
-                  <div className="absolute bottom-0 p-5">
-                    <p className="text-[10px] tracking-[0.2em] uppercase text-[#E5A93C]">
-                      {item.type}
-                    </p>
-                    <h2 className="mt-1 font-display text-2xl text-white">
-                      {item.couple}
-                    </h2>
-                    <p className="text-sm text-[#8E8E93]">{item.location}</p>
-                    <p className="mt-3 text-[10px] tracking-[0.2em] uppercase text-[#E5A93C] opacity-0 transition group-hover:opacity-100">
-                      View shoot →
-                    </p>
-                  </div>
-                </TiltCard>
+            <LuxuryFadeIn key={item.id} delay={(i % 2) * 0.08}>
+              <Link
+                href={`/portfolio/${item.id}`}
+                className="group relative block aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-[#141414]"
+              >
+                <Image
+                  src={item.image}
+                  alt={item.couple}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="scale-105 object-cover transition duration-700 ease-out group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/20" />
+
+                <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-black/30 px-3 py-1.5 text-[13px] text-white backdrop-blur-sm">
+                  <PinIcon />
+                  {item.location}
+                </div>
+
+                <div className="absolute right-5 top-5 flex h-14 w-14 items-center justify-center rounded-full border border-white text-xl text-white transition duration-500 group-hover:bg-[#202622]">
+                  <span aria-hidden>↗</span>
+                </div>
+
+                <div className="absolute bottom-0 left-0 right-0 p-6">
+                  <p className="font-display text-base italic lowercase text-white/75">
+                    {item.type}
+                  </p>
+                  <h2 className="mt-1 font-display text-3xl text-white">{item.couple}</h2>
+                </div>
               </Link>
             </LuxuryFadeIn>
           ))}
         </div>
-
-        <div className="mt-24">
-          <SplitHeading as="h2" className="mb-10 font-display text-3xl text-white">
-            Full gallery
-          </SplitHeading>
-          <GalleryGrid photos={photos} />
-        </div>
-
-        <div className="mt-16 text-center">
-          <MagneticButton href="/reserve" variant="gold">
-            Reserve Now
-          </MagneticButton>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

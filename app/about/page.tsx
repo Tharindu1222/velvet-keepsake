@@ -1,10 +1,9 @@
 import Image from "next/image";
 import { LuxuryFadeIn } from "@/components/LuxuryFadeIn";
-import MagneticButton from "@/components/MagneticButton";
 import SplitHeading from "@/components/SplitHeading";
-import ParallaxImage from "@/components/ParallaxImage";
-import TiltCard from "@/components/TiltCard";
 import CountUpStat from "@/components/CountUpStat";
+import AnimatedButton from "@/components/home/AnimatedButton";
+import { H2, TEXT } from "@/components/home/styles";
 import { getServicesData, getHeroStats, getAboutSettings } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +11,10 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "About Us",
 };
+
+// CountUpStat ships its own small uppercase label; render it in the site's body style here.
+const statClass =
+  "items-start text-left [&_p:last-child]:!text-base [&_p:last-child]:!normal-case [&_p:last-child]:!tracking-normal [&_p:last-child]:!text-white/75";
 
 export default async function AboutPage() {
   const [services, heroStats, aboutSettings] = await Promise.all([
@@ -21,106 +24,133 @@ export default async function AboutPage() {
   ]);
 
   return (
-    <div className="bg-[#0A0A0A]">
-      <section className="relative flex min-h-[70vh] items-end overflow-hidden px-6 pb-16 pt-36 lg:px-10">
-        <ParallaxImage className="absolute inset-0" strength={30}>
-          <Image
-            src={aboutSettings.about_hero_image}
-            alt=""
-            fill
-            priority
-            className="object-cover opacity-40"
-            sizes="100vw"
-          />
-        </ParallaxImage>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/50 to-[#0A0A0A]/30" />
-        <div className="relative z-10 mx-auto max-w-7xl">
-          <LuxuryFadeIn>
-            <p className="text-[11px] tracking-[0.3em] uppercase text-[#E5A93C]">
-              About us
-            </p>
-          </LuxuryFadeIn>
-          <SplitHeading
-            as="h1"
-            immediate
-            className="mt-4 max-w-3xl font-display text-5xl text-white sm:text-6xl"
-          >
-            Crafting timeless wedding stories across Sri Lanka
-          </SplitHeading>
-        </div>
-      </section>
-
-      <section className="relative overflow-hidden px-6 py-24 lg:px-10">
-        <ParallaxImage className="absolute inset-0" strength={16}>
-          <Image
-            src={aboutSettings.about_intro_image}
-            alt=""
-            fill
-            className="object-cover opacity-[0.08]"
-            sizes="100vw"
-          />
-        </ParallaxImage>
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0A0A] via-transparent to-[#0A0A0A]" />
-        <div className="relative z-10 mx-auto max-w-3xl space-y-8 text-lg font-light leading-relaxed text-[#8E8E93]">
-          <LuxuryFadeIn>
-            <p>
-              Velvet Keepsake specializes in capturing the elegance and emotion
-              of your wedding, wherever on the island it takes place. From
-              coastal forts in Galle to misty tea estates in the hill
-              country, we make your special moments unforgettable with
-              fine-art photography and a personal touch.
-            </p>
-          </LuxuryFadeIn>
-          <LuxuryFadeIn delay={0.1}>
-            <p>
-              Our approach blends documentary instinct with editorial craft —
-              natural light when it sings, sculpted shadow when it tells the
-              truth, and a quiet camera that lets emotion lead.
-            </p>
-          </LuxuryFadeIn>
-        </div>
-
-        <LuxuryFadeIn delay={0.15}>
-          <div className="relative z-10 mx-auto mt-20 grid max-w-3xl grid-cols-2 gap-y-8 border-t border-white/10 pt-10 sm:grid-cols-4">
-            {heroStats.map((stat, i) => (
-              <CountUpStat
-                key={stat.id}
-                value={stat.value}
-                suffix={stat.suffix}
-                label={stat.label}
-                delay={i * 0.08}
-                className="items-center text-center"
-              />
-            ))}
-          </div>
+    <div className="bg-black text-white">
+      {/* Centred title hero */}
+      <section className="mx-auto w-full max-w-[90rem] px-6 pb-20 pt-36 text-center lg:px-12 lg:pb-28 lg:pt-44">
+        <LuxuryFadeIn>
+          <p className="font-display text-xl italic text-white/75">About us</p>
         </LuxuryFadeIn>
+        <SplitHeading
+          as="h1"
+          immediate
+          className="mx-auto mt-4 max-w-4xl font-display text-[clamp(2.75rem,6vw,5.5rem)] font-normal leading-[1.05] text-white"
+        >
+          Crafting timeless wedding stories across Sri Lanka
+        </SplitHeading>
+
       </section>
 
-      <section className="relative overflow-hidden border-t border-white/5 px-6 py-24 lg:px-10">
-        <Image
-          src={aboutSettings.about_services_image}
-          alt=""
-          fill
-          className="object-cover opacity-15"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-[#141414]/90" />
-        <div className="relative z-10 mx-auto max-w-7xl grid gap-10 md:grid-cols-2">
-          {services.map((s, i) => (
-            <LuxuryFadeIn key={s.id} delay={i * 0.06}>
-              <TiltCard className="h-full border border-white/10 bg-[#0A0A0A]/60 p-8 backdrop-blur-sm" max={4}>
-                <h2 className="font-display text-3xl text-white">{s.title}</h2>
-                <p className="mt-4 text-sm leading-relaxed text-[#8E8E93]">
-                  {s.copy}
-                </p>
-              </TiltCard>
-            </LuxuryFadeIn>
-          ))}
+      {/* Story / stats / services scroll on the right while the photo stays on the left */}
+      <section className="mx-auto grid w-full max-w-[90rem] gap-12 px-6 py-20 lg:grid-cols-2 lg:gap-20 lg:px-12 lg:py-28">
+        <div className="hidden lg:block">
+          <div className="sticky top-28 aspect-[4/5] max-h-[calc(100svh-9rem)] overflow-hidden rounded-2xl border border-white/10">
+            <Image
+              src={aboutSettings.about_intro_image}
+              alt=""
+              fill
+              sizes="45vw"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+          </div>
         </div>
-        <div className="relative z-10 mx-auto mt-16 max-w-7xl">
-          <MagneticButton href="/reserve" variant="gold">
-            Reserve Now
-          </MagneticButton>
+
+        <div className="space-y-24 lg:space-y-32">
+          {/* Story */}
+          <div>
+            <div className="relative mb-10 aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 lg:hidden">
+              <Image
+                src={aboutSettings.about_intro_image}
+                alt=""
+                fill
+                sizes="100vw"
+                className="object-cover"
+              />
+            </div>
+            <LuxuryFadeIn>
+              <p className="font-display text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.1] text-white">
+                Elegance and emotion, wherever it happens.
+              </p>
+            </LuxuryFadeIn>
+            <div className="mt-10 max-w-xl space-y-6">
+              <LuxuryFadeIn>
+                <p className={`${TEXT} text-white/85`}>
+                  Velvet Keepsake specializes in capturing the elegance and
+                  emotion of your wedding, wherever on the island it takes
+                  place. From coastal forts in Galle to misty tea estates in the
+                  hill country, we make your special moments unforgettable with
+                  fine-art photography and a personal touch.
+                </p>
+              </LuxuryFadeIn>
+              <LuxuryFadeIn delay={0.1}>
+                <p className={`${TEXT} text-white/85`}>
+                  Our approach blends documentary instinct with editorial craft —
+                  natural light when it sings, sculpted shadow when it tells the
+                  truth, and a quiet camera that lets emotion lead.
+                </p>
+              </LuxuryFadeIn>
+            </div>
+          </div>
+
+          {/* Stats */}
+          {heroStats.length > 0 && (
+            <div className="grid grid-cols-2 gap-4">
+              {heroStats.map((stat, i) => (
+                <LuxuryFadeIn key={stat.id} delay={i * 0.06}>
+                  <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6 lg:p-8">
+                    <CountUpStat
+                      value={stat.value}
+                      suffix={stat.suffix}
+                      label={stat.label}
+                      delay={i * 0.08}
+                      className={statClass}
+                    />
+                  </div>
+                </LuxuryFadeIn>
+              ))}
+            </div>
+          )}
+
+          {/* Services */}
+          <div>
+            <SplitHeading className={H2}>What we offer</SplitHeading>
+
+            <ol className="mt-10 space-y-4">
+              {services.map((s, i) => (
+                <li key={s.id}>
+                  <LuxuryFadeIn delay={i * 0.05}>
+                    <article className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition-colors duration-500 hover:bg-[#202622]">
+                      {s.image && (
+                        <div className="relative aspect-[16/9] overflow-hidden">
+                          <Image
+                            src={s.image}
+                            alt={s.title}
+                            fill
+                            sizes="(max-width: 1024px) 100vw, 45vw"
+                            className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                        </div>
+                      )}
+                      <div className="p-8">
+                        <p className="font-display text-lg italic text-white/60">
+                          {String(i + 1).padStart(2, "0")}
+                        </p>
+                        <h2 className="mt-2 font-display text-3xl leading-tight text-white">
+                          {s.title}
+                        </h2>
+                        <p className={`${TEXT} mt-4 text-white/85`}>{s.copy}</p>
+                      </div>
+                    </article>
+                  </LuxuryFadeIn>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-10">
+              <AnimatedButton href="/contact">Reserve Now</AnimatedButton>
+            </div>
+          </div>
         </div>
       </section>
     </div>

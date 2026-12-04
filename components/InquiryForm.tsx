@@ -3,6 +3,7 @@
 import { FormEvent, Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
+import { ArrowIcon } from "@/components/home/AnimatedButton";
 
 type Props = {
   title?: string;
@@ -139,10 +140,9 @@ function InquiryFormInner({
     }
   }
 
-  const labelClass =
-    "mb-2 block text-[10px] tracking-[0.24em] uppercase text-[#8E8E93] transition group-focus-within:text-[#E5A93C]";
+  const labelClass = "mb-2 block text-base text-white/85";
   const inputClass = (field: FieldName) =>
-    `w-full border-b bg-transparent py-3 text-[#F5F5F7] outline-none transition-colors duration-300 focus:border-[#E5A93C] ${
+    `w-full rounded-lg border bg-white/[0.03] px-4 py-3 text-base text-white outline-none transition-colors duration-300 placeholder:text-white/40 focus:border-white/60 focus-visible:ring-2 focus-visible:ring-white/30 [color-scheme:dark] ${
       fieldErrors[field] ? "border-red-400" : "border-white/15"
     }`;
 
@@ -151,12 +151,10 @@ function InquiryFormInner({
       {title && <h2 className="font-display text-2xl text-white">{title}</h2>}
 
       {packageName && (
-        <p className="border-l-2 border-[#E5A93C] pl-4 text-sm text-[#F5F5F7]">
-          <span className="block text-[10px] tracking-[0.24em] uppercase text-[#8E8E93]">
-            Package
-          </span>
-          {packageName}
-        </p>
+        <div className="rounded-xl border border-white/40 bg-[#202622] px-6 py-5">
+          <p className="font-display text-lg italic text-white/75">Selected package</p>
+          <p className="mt-1 font-display text-3xl leading-tight text-white">{packageName}</p>
+        </div>
       )}
 
       {FIELDS.map((field) => (
@@ -181,7 +179,7 @@ function InquiryFormInner({
             <p
               id={`inquiry-${field.name}-error`}
               role="alert"
-              className="mt-2 text-xs text-red-400"
+              className="mt-2 text-sm text-red-400"
             >
               {fieldErrors[field.name]}
             </p>
@@ -205,13 +203,13 @@ function InquiryFormInner({
             fieldErrors.message ? "inquiry-message-error" : undefined
           }
           onChange={() => clearError("message")}
-          className={`${inputClass("message")} resize-none placeholder:text-[#8E8E93]/50`}
+          className={`${inputClass("message")} resize-none`}
         />
         {fieldErrors.message && (
           <p
             id="inquiry-message-error"
             role="alert"
-            className="mt-2 text-xs text-red-400"
+            className="mt-2 text-sm text-red-400"
           >
             {fieldErrors.message}
           </p>
@@ -243,12 +241,18 @@ function InquiryFormInner({
       <motion.button
         type="submit"
         disabled={status === "loading"}
-        whileHover={{ scale: 1.015 }}
         whileTap={{ scale: 0.98 }}
         transition={{ duration: 0.2 }}
-        className="group relative inline-flex items-center justify-center overflow-hidden border border-[#E5A93C] bg-[#E5A93C] px-9 py-3.5 text-[11px] font-medium tracking-[0.26em] uppercase text-[#0A0A0A] transition-colors duration-500 hover:bg-transparent hover:text-[#E5A93C] disabled:opacity-50"
+        className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-lg border border-white/5 bg-black/75 bg-[linear-gradient(64deg,#141414,transparent)] px-6 py-3 text-base text-white shadow-[0_2px_5px_rgba(50,50,50,0.2)] backdrop-blur-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50"
       >
-        {status === "loading" ? "Sending…" : submitLabel}
+        <span className="relative z-[4]">
+          {status === "loading" ? "Sending…" : submitLabel}
+        </span>
+        <ArrowIcon className="relative z-[4] h-4 w-4" />
+        <span
+          aria-hidden
+          className="absolute inset-y-0 left-0 z-[3] w-0 bg-[#202622] transition-[width] duration-500 ease-out group-hover:w-full motion-reduce:transition-none"
+        />
       </motion.button>
 
       <div aria-live="polite" role="status">
@@ -256,7 +260,7 @@ function InquiryFormInner({
           <motion.p
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-sm text-[#E5A93C]"
+            className="text-base text-white/85"
           >
             Received — we will connect with you shortly.
           </motion.p>
@@ -267,7 +271,7 @@ function InquiryFormInner({
           role="alert"
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-sm text-red-400"
+          className="text-base text-red-400"
         >
           {formError}
         </motion.p>

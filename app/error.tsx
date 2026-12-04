@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect } from "react";
+import AnimatedButton, { ArrowIcon } from "@/components/home/AnimatedButton";
+import { H2, TEXT } from "@/components/home/styles";
 
 export default function Error({
   error,
@@ -17,17 +18,14 @@ export default function Error({
   return (
     <section
       role="alert"
-      className="flex min-h-[80vh] items-center justify-center bg-[#0A0A0A] px-6 pb-24 pt-36 text-center"
+      className="flex min-h-[80vh] items-center justify-center bg-black px-6 pb-24 pt-36 text-center text-white"
     >
       <div className="max-w-xl">
-        <p className="text-[11px] tracking-[0.3em] uppercase text-[#E5A93C]">
+        <p className="font-display text-xl italic text-white/75">
           Something went wrong
         </p>
-        <h1 className="mt-5 font-display text-5xl text-[#F5F5F7] sm:text-6xl">
-          A moment, please
-        </h1>
-        <div className="mx-auto mt-6 h-px w-16 bg-[#E5A93C]/60" />
-        <p className="mt-6 text-base font-light leading-relaxed text-[#8E8E93]">
+        <h1 className={`${H2} mt-3`}>A moment, please</h1>
+        <p className={`${TEXT} mt-6 text-white/85`}>
           We hit an unexpected problem loading this page. You can try again, or
           head back to the beginning.
         </p>
@@ -35,16 +33,16 @@ export default function Error({
           <button
             type="button"
             onClick={() => retry()}
-            className="inline-flex items-center justify-center border border-[#E5A93C] bg-[#E5A93C] px-9 py-3.5 text-[11px] font-medium tracking-[0.26em] uppercase text-[#0A0A0A] transition-colors duration-500 hover:bg-transparent hover:text-[#E5A93C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5A93C]"
+            className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-lg border border-white/5 bg-black/75 bg-[linear-gradient(64deg,#141414,transparent)] px-6 py-3 text-base text-white shadow-[0_2px_5px_rgba(50,50,50,0.2)] backdrop-blur-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            Try again
+            <span className="relative z-[4]">Try again</span>
+            <ArrowIcon className="relative z-[4] h-4 w-4" />
+            <span
+              aria-hidden
+              className="absolute inset-y-0 left-0 z-[3] w-0 bg-[#202622] transition-[width] duration-500 ease-out group-hover:w-full motion-reduce:transition-none"
+            />
           </button>
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center border border-white/30 px-9 py-3.5 text-[11px] font-medium tracking-[0.26em] uppercase text-[#F5F5F7] transition-colors duration-500 hover:border-[#E5A93C] hover:text-[#E5A93C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5A93C]"
-          >
-            Back to home
-          </Link>
+          <AnimatedButton href="/">Back to home</AnimatedButton>
         </div>
       </div>
     </section>

@@ -7,10 +7,8 @@ const NAV_ITEMS = [
   { href: "/admin/inquiries", label: "Inquiries" },
   { href: "/admin/hero", label: "Hero Section" },
   { href: "/admin/about", label: "About Page" },
-  { href: "/admin/locations", label: "Popular Locations" },
   { href: "/admin/services", label: "What We Offer" },
   { href: "/admin/spotlight", label: "Our Spotlight" },
-  { href: "/admin/photos", label: "Gallery Photos" },
   { href: "/admin/packages", label: "Packages" },
 ];
 

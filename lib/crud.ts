@@ -1,6 +1,11 @@
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { getPool } from "@/lib/db";
 
+/**
+ * Named placeholders must start with a letter: the named-placeholders parser used by
+ * mysql2 (namedPlaceholders: true) ignores names like `:__sort`, which leaves raw SQL.
+ */
+
 /** Identifiers are always internal constants; this guards against misuse. */
 const IDENT = /^[a-z_][a-z0-9_]*$/;
 
@@ -25,16 +30,16 @@ export async function insertOrdered(
   const t = ident(table);
   const colList = [...cols.map(ident), "`sort_order`"].join(", ");
   const valueList = cols.map((c) => `:${c}`).join(", ");
-  const where = scope ? `WHERE ${ident(scope.column)} = :__scope` : "";
+  const where = scope ? `WHERE ${ident(scope.column)} = :scope_value` : "";
 
   const sql = `INSERT INTO ${t} (${colList})
-    SELECT ${valueList}, COALESCE(:__sort, COALESCE(MAX(\`sort_order\`), -1) + 1)
+    SELECT ${valueList}, COALESCE(:sort_value, COALESCE(MAX(\`sort_order\`), -1) + 1)
     FROM ${t} ${where}`;
 
   const [result] = await getPool().query<ResultSetHeader>(sql, {
     ...data,
-    __sort: sortOrder ?? null,
-    ...(scope ? { __scope: scope.value } : {}),
+    sort_value: sortOrder ?? null,
+    ...(scope ? { scope_value: scope.value } : {}),
   });
   return result.insertId;
 }
@@ -59,8 +64,8 @@ export async function updateById(
   }
   const set = entries.map(([c]) => `${ident(c)} = :${c}`).join(", ");
   const [result] = await getPool().query<ResultSetHeader>(
-    `UPDATE ${ident(table)} SET ${set} WHERE id = :__id`,
-    { ...Object.fromEntries(entries), __id: id }
+    `UPDATE ${ident(table)} SET ${set} WHERE id = :row_id`,
+    { ...Object.fromEntries(entries), row_id: id }
   );
   return result.affectedRows;
 }

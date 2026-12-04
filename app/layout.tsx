@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Outfit } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import CustomCursor from "@/components/CustomCursor";
-import ScrollProgressBar from "@/components/ScrollProgressBar";
 import PageTransition from "@/components/PageTransition";
 import ScrollSetup from "@/components/ScrollSetup";
+import HomeHeader from "@/components/home/HomeHeader";
+import HomeFooter from "@/components/home/HomeFooter";
 
 const display = Cormorant_Garamond({
   variable: "--font-display",
@@ -42,14 +40,11 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col antialiased">
         <ScrollSetup />
-        <div className="grain-overlay" />
-        <CustomCursor />
-        <ScrollProgressBar />
-        <Navbar />
+        <HomeHeader />
         <main className="flex-1">
           <PageTransition>{children}</PageTransition>
         </main>
-        <Footer />
+        <HomeFooter />
       </body>
     </html>
   );

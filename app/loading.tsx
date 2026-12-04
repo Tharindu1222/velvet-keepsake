@@ -5,21 +5,19 @@ export default function Loading() {
     <section
       role="status"
       aria-live="polite"
-      className="flex min-h-[80vh] flex-col items-center justify-center bg-[#0A0A0A] px-6 text-center"
+      className="flex min-h-[80vh] flex-col items-center justify-center bg-black px-6 text-center text-white"
     >
       <span
         aria-hidden="true"
-        className="h-10 w-10 animate-spin rounded-full border border-[#E5A93C]/25 border-t-[#E5A93C] motion-reduce:animate-none"
+        className="h-10 w-10 animate-spin rounded-full border border-white/20 border-t-white motion-reduce:animate-none"
       />
-      <p className="mt-6 text-[11px] tracking-[0.3em] uppercase text-[#E5A93C]">
-        Loading
-      </p>
-      <p className="mt-2 text-sm font-light text-[#8E8E93]">
+      <p className="mt-6 font-display text-3xl text-white">Loading</p>
+      <p className="mt-2 font-display text-xl italic text-white/75">
         Preparing your keepsakes…
       </p>
       <Link
         href="/"
-        className="mt-8 text-[10px] tracking-[0.24em] uppercase text-[#8E8E93] transition-colors hover:text-[#E5A93C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5A93C]"
+        className="mt-8 text-base text-white/85 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
       >
         Back to home
       </Link>

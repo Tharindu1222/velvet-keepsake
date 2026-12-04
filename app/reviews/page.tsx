@@ -1,56 +1,76 @@
+import Image from "next/image";
 import { LuxuryFadeIn } from "@/components/LuxuryFadeIn";
-import SplitHeading from "@/components/SplitHeading";
-import MagneticButton from "@/components/MagneticButton";
+import AnimatedButton from "@/components/home/AnimatedButton";
+import CtaSection from "@/components/home/CtaSection";
+import PageHero from "@/components/home/PageHero";
+import { CONTAINER, TEXT } from "@/components/home/styles";
 import { testimonials } from "@/lib/content";
 
 export const metadata = {
   title: "Reviews",
 };
 
+function QuoteIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-9 w-9 text-white/25" aria-hidden>
+      <path d="M7.2 6C4.9 6 3 7.9 3 10.2V18h6.6v-7.8H6.4c0-1.1.9-2 2-2V6H7.2Zm9.6 0c-2.3 0-4.2 1.9-4.2 4.2V18h6.6v-7.8h-3.2c0-1.1.9-2 2-2V6h-1.2Z" />
+    </svg>
+  );
+}
+
 export default function ReviewsPage() {
   return (
-    <div className="bg-[#0A0A0A] px-6 pb-28 pt-32 lg:px-10">
-      <div className="mx-auto max-w-4xl">
-        <LuxuryFadeIn>
-          <p className="text-[11px] tracking-[0.3em] uppercase text-[#E5A93C]">
-            Testimonials
-          </p>
-        </LuxuryFadeIn>
-        <SplitHeading
-          as="h1"
-          immediate
-          className="mt-4 font-display text-5xl text-white sm:text-6xl"
-        >
-          Wedding testimonials
-        </SplitHeading>
-        <LuxuryFadeIn delay={0.1}>
-          <p className="mt-4 text-base font-light text-[#8E8E93]">
-            What our clients say about their experience with us.
-          </p>
-        </LuxuryFadeIn>
+    <div className="bg-black text-white">
+      <PageHero
+        eyebrow="Testimonials"
+        title="Wedding testimonials"
+        copy="What our clients say about their experience with us."
+      />
 
-        <div className="mt-16 space-y-10">
+      <section className={CONTAINER}>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {testimonials.map((t, i) => (
-            <LuxuryFadeIn key={t.name} delay={i * 0.05}>
-              <blockquote className="group border-t border-white/10 pt-10 transition-colors duration-500 hover:border-[#E5A93C]/40">
-                <p className="font-display text-2xl leading-relaxed text-white sm:text-3xl">
-                  “{t.quote}”
-                </p>
-                <footer className="mt-6 flex items-center gap-3 text-[11px] tracking-[0.22em] uppercase text-[#8E8E93]">
-                  <span className="h-1 w-1 rounded-full bg-[#E5A93C] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                  {t.name}
-                </footer>
-              </blockquote>
+            <LuxuryFadeIn key={t.name} delay={(i % 3) * 0.06}>
+              <figure className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-[#202622] transition-transform duration-500 hover:-translate-y-2">
+                <Image
+                  src={t.photo}
+                  alt=""
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover opacity-40 grayscale transition duration-700 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/20" />
+                <div className="relative flex h-full flex-col p-6 lg:p-8">
+                  <div className="flex items-start justify-between">
+                    <QuoteIcon />
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-white/10">
+                      <Image
+                        src={t.photo}
+                        alt={t.name}
+                        fill
+                        sizes="64px"
+                        className="object-cover grayscale"
+                      />
+                    </div>
+                  </div>
+                  <blockquote className={`${TEXT} mt-8 flex-1 text-white/85`}>
+                    <p>{t.quote}</p>
+                  </blockquote>
+                  <figcaption className="mt-6 font-display text-xl text-white">
+                    {t.name}
+                  </figcaption>
+                </div>
+              </figure>
             </LuxuryFadeIn>
           ))}
         </div>
 
-        <div className="mt-16">
-          <MagneticButton href="/reserve" variant="gold">
-            Reserve Now
-          </MagneticButton>
+        <div className="mt-12">
+          <AnimatedButton href="/contact">Reserve Now</AnimatedButton>
         </div>
-      </div>
+      </section>
+
+      <CtaSection />
     </div>
   );
 }

@@ -27,7 +27,7 @@ export default function PageTransition({
         </motion.div>
 
         <motion.div
-          className="pointer-events-none fixed inset-0 z-[65] bg-[#0A0A0A]"
+          className="pointer-events-none fixed inset-0 z-[65] bg-black"
           style={{ transformOrigin: "top" }}
           initial={{ scaleY: 1 }}
           animate={{ scaleY: 0 }}

@@ -65,7 +65,7 @@ lib/
   db.ts, auth.ts, env.ts, api.ts, rate-limit.ts
   cloudinary.ts, data.ts, content.ts
 components/
-  HomeHero.tsx, GalleryGrid.tsx, admin/*
+  HomeHero.tsx, admin/*
 scripts/
   schema.sql, setup-db.js, seed-content.js
 ```

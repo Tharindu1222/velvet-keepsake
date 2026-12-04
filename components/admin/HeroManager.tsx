@@ -8,10 +8,7 @@ type SlideRow = { id: number | null; image: string; place: string };
 type StatRow = { id: number | null; value: number; suffix: string; label: string };
 
 const SETTINGS_FIELDS: { key: string; label: string }[] = [
-  { key: "hero_kicker", label: "Kicker (small line above headline)" },
-  { key: "hero_heading_line1", label: "Headline · line 1" },
-  { key: "hero_heading_line2", label: "Headline · line 2" },
-  { key: "hero_heading_prefix", label: "Headline · rotating line prefix" },
+  { key: "hero_kicker", label: "Tagline (under the logo)" },
 ];
 
 export default function HeroManager() {
@@ -80,9 +77,9 @@ export default function HeroManager() {
         body: JSON.stringify(settings),
       });
       if (!res.ok) throw new Error();
-      flash("Hero text saved.");
+      flash("Tagline saved.");
     } catch {
-      flash("Could not save hero text.");
+      flash("Could not save tagline.");
     } finally {
       setSavingSettings(false);
     }
@@ -189,8 +186,8 @@ export default function HeroManager() {
           </p>
           <h1 className="mt-2 font-display text-3xl font-light">Hero Section</h1>
           <p className="mt-2 text-sm text-[#8E8E93]">
-            Edit the headline text, rotating background slides, and stat counters
-            shown at the top of the homepage.
+            Edit the homepage tagline and rotating background slides. Stat
+            counters are shown on the About page.
           </p>
         </div>
         {status && <p className="text-sm text-[#E5A93C]">{status}</p>}
@@ -198,7 +195,7 @@ export default function HeroManager() {
 
       {/* Text settings */}
       <section className="mb-14">
-        <h2 className="mb-5 font-display text-xl">Headline Text</h2>
+        <h2 className="mb-5 font-display text-xl">Tagline</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {SETTINGS_FIELDS.map((field) => (
             <label key={field.key} className="block">
@@ -221,7 +218,7 @@ export default function HeroManager() {
           disabled={savingSettings}
           className="mt-5 border border-[#E5A93C]/60 px-6 py-2.5 text-[10px] tracking-[0.2em] uppercase text-[#E5A93C] transition hover:bg-[#E5A93C]/10 disabled:opacity-50"
         >
-          {savingSettings ? "Saving…" : "Save Headline Text"}
+          {savingSettings ? "Saving…" : "Save Tagline"}
         </button>
       </section>
 

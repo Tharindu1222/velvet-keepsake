@@ -5,19 +5,9 @@ import ImageUploadField from "@/components/admin/ImageUploadField";
 
 const FIELDS: { key: string; label: string; hint: string }[] = [
   {
-    key: "about_hero_image",
-    label: "Hero Background",
-    hint: "Full-screen image behind the page title at the top of the About page.",
-  },
-  {
     key: "about_intro_image",
-    label: "Our Craft Section Background",
-    hint: "Subtle textured background behind the intro text and stat counters.",
-  },
-  {
-    key: "about_services_image",
-    label: "Services Section Background",
-    hint: "Background behind the \"What We Offer\" cards and Reserve Now button.",
+    label: "Story Photo",
+    hint: "Photo shown beside the About story text. It stays in view while visitors scroll on desktop.",
   },
 ];
 
@@ -68,9 +58,9 @@ export default function AboutManager() {
         body: JSON.stringify(settings),
       });
       if (!res.ok) throw new Error();
-      flash("About page images saved.");
+      flash("About photo saved.");
     } catch {
-      flash("Could not save images.");
+      flash("Could not save photo.");
     } finally {
       setSaving(false);
     }
@@ -105,9 +95,9 @@ export default function AboutManager() {
           <p className="text-[10px] tracking-[0.25em] uppercase text-[#E5A93C]">
             About Page
           </p>
-          <h1 className="mt-2 font-display text-3xl font-light">Background Images</h1>
+          <h1 className="mt-2 font-display text-3xl font-light">About Photo</h1>
           <p className="mt-2 text-sm text-[#8E8E93]">
-            Change the background imagery used across the About page sections.
+            Change the photo on the About page. Service photos are set under What We Offer.
           </p>
         </div>
         {status && <p className="text-sm text-[#E5A93C]">{status}</p>}
@@ -133,7 +123,7 @@ export default function AboutManager() {
         disabled={saving}
         className="mt-8 border border-[#E5A93C]/60 px-6 py-2.5 text-[10px] tracking-[0.2em] uppercase text-[#E5A93C] transition hover:bg-[#E5A93C]/10 disabled:opacity-50"
       >
-        {saving ? "Saving…" : "Save Images"}
+        {saving ? "Saving…" : "Save Photo"}
       </button>
     </div>
   );

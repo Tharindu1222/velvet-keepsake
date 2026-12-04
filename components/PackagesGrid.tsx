@@ -1,8 +1,7 @@
 "use client";
 
 import { LuxuryFadeIn } from "@/components/LuxuryFadeIn";
-import MagneticButton from "@/components/MagneticButton";
-import { motion } from "framer-motion";
+import AnimatedButton from "@/components/home/AnimatedButton";
 import type { PackageRow } from "@/lib/db";
 
 function formatLKR(value: number) {
@@ -15,63 +14,54 @@ type Props = {
 
 export default function PackagesGrid({ packages }: Props) {
   return (
-    <div className="mt-16 grid gap-6 lg:grid-cols-3">
+    <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {packages.map((pkg, i) => {
         const featured = !!pkg.is_featured;
         const features = pkg.features.split("\n").filter(Boolean);
         return (
-          <LuxuryFadeIn key={pkg.id} delay={i * 0.1}>
-            <motion.article
-              whileHover={{ y: -8 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className={`relative flex h-full flex-col overflow-hidden border p-8 backdrop-blur-sm ${
+          <LuxuryFadeIn key={pkg.id} delay={(i % 3) * 0.1} className="h-full">
+            <article
+              className={`group/card relative flex h-full flex-col overflow-hidden rounded-2xl border p-8 transition duration-500 hover:-translate-y-2 hover:border-white/25 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
                 featured
-                  ? "border-[#E5A93C]/40 bg-[#141414]/90"
-                  : "border-white/10 bg-[#141414]/60"
+                  ? "border-white/30 bg-white/[0.06]"
+                  : "border-white/10 bg-white/[0.03]"
               }`}
             >
               {pkg.badge && (
-                <span className="absolute right-6 top-6 text-[9px] tracking-[0.25em] uppercase text-[#E5A93C]">
+                <span className="absolute right-6 top-6 rounded-full bg-black/40 px-3 py-1.5 text-[13px] text-white backdrop-blur-sm">
                   {pkg.badge}
                 </span>
               )}
-              <div
-                className={`pointer-events-none absolute inset-x-0 top-0 h-px ${
-                  featured
-                    ? "bg-gradient-to-r from-transparent via-[#E5A93C] to-transparent"
-                    : "bg-white/10"
-                }`}
-              />
-              <h2 className="font-display text-3xl text-white">{pkg.name}</h2>
+              <h2 className="pr-24 font-display text-3xl text-white">{pkg.name}</h2>
               {pkg.subtitle && (
-                <p className="mt-1 text-xs tracking-wide text-[#8E8E93]">
+                <p className="mt-1 font-display text-xl italic text-white/75">
                   {pkg.subtitle}
                 </p>
               )}
-              <p className="mt-3 text-sm tracking-wide text-[#E5A93C]">
-                {formatLKR(pkg.price)}
-              </p>
+              <p className="mt-4 text-lg text-white">{formatLKR(pkg.price)}</p>
               <ul className="mt-8 flex-1 space-y-3">
                 {features.map((f) => (
                   <li
                     key={f}
-                    className="flex items-start gap-3 border-t border-white/5 pt-3 text-sm text-white/85"
+                    className="flex items-start gap-3 border-t border-white/10 pt-3 text-base leading-6 text-white/85"
                   >
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#E5A93C]" />
+                    <span
+                      aria-hidden
+                      className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-white/60"
+                    />
                     {f}
                   </li>
                 ))}
               </ul>
               <div className="mt-10">
-                <MagneticButton
+                <AnimatedButton
                   href={`/contact?package=${encodeURIComponent(pkg.name)}`}
-                  variant={featured ? "gold" : "outline"}
-                  className="w-full !px-6 !py-3"
+                  className="w-full"
                 >
                   Inquire
-                </MagneticButton>
+                </AnimatedButton>
               </div>
-            </motion.article>
+            </article>
           </LuxuryFadeIn>
         );
       })}

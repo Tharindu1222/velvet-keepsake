@@ -9,9 +9,7 @@ import { z } from "zod";
 const ABOUT_KEYS = Object.keys(defaultAboutSettings);
 
 const schema = z.object({
-  about_hero_image: imageUrlField.optional(),
   about_intro_image: imageUrlField.optional(),
-  about_services_image: imageUrlField.optional(),
 });
 
 export async function GET() {

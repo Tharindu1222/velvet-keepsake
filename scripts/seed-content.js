@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Seeds hero_slides, hero_stats, site_settings, locations, services, spotlight
+ * Seeds hero_slides, hero_stats, site_settings, services, spotlight
  * from the values that used to live in lib/content.ts — but only if each
  * table is currently empty, so it's safe to re-run.
  * Usage: npm run db:seed
@@ -44,20 +44,8 @@ const heroStats = [
 ];
 
 const heroSettings = {
-  hero_kicker: "Fine Art · Weddings · Island-Wide",
-  hero_heading_line1: "Sri Lanka's Finest",
-  hero_heading_line2: "Wedding Photography,",
-  hero_heading_prefix: "Beautifully Told in",
+  hero_kicker: "Your wedding story, framed beautifully across Sri Lanka.",
 };
-
-const locations = [
-  { slug: "galle-fort", title: "Galle Fort", subtitle: "Colonial ramparts, lighthouse views, and golden hour by the sea", badge: "Coastal Heritage", highlight: "UNESCO World Heritage · Southern Coast", image: "https://images.unsplash.com/photo-1748491829292-859b8ba52481?w=1400&q=80" },
-  { slug: "ella", title: "Ella", subtitle: "Misty hills, the Nine Arch Bridge, and endless tea-green horizons", badge: "Hill Country", highlight: "Best light at sunrise", image: "https://images.unsplash.com/photo-1763030597070-6ec70fdea04b?w=1400&q=80" },
-  { slug: "sigiriya", title: "Sigiriya", subtitle: "An ancient rock fortress rising above the central plains", badge: "Cultural Triangle", highlight: "UNESCO World Heritage Site", image: "https://images.unsplash.com/photo-1751247026229-518bfec9b5e6?w=1400&q=80" },
-  { slug: "mirissa", title: "Mirissa", subtitle: "Palm-fringed shores and turquoise water on the southern coast", badge: "Southern Coast", highlight: "Whale season Nov – Apr", image: "https://images.unsplash.com/photo-1580910531902-1112518b26ea?w=1400&q=80" },
-  { slug: "nuwara-eliya", title: "Nuwara Eliya", subtitle: "Rolling tea estates and cool climes — Sri Lanka's Little England", badge: "Hill Country", highlight: "Cool climate, year-round", image: "https://images.unsplash.com/photo-1760533852055-724d3a50dcbd?w=1400&q=80" },
-  { slug: "kandy", title: "Kandy", subtitle: "Sacred temples on the still shores of Kandy Lake", badge: "Cultural Capital", highlight: "Home to the Temple of the Tooth", image: "https://images.unsplash.com/photo-1676360109549-3d0b2bb72aa1?w=1400&q=80" },
-];
 
 const services = [
   { title: "Wedding Photography", copy: "Elegantly composed and natural images that reflect your unique love story — candid and classic frames remembered as vividly as they were lived.", image: "https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&q=80" },
@@ -131,13 +119,6 @@ async function main() {
   await seedIfEmpty("hero_stats", heroStats, (row, i) =>
     connection.query(
       "INSERT INTO hero_stats (value, suffix, label, sort_order) VALUES (:value, :suffix, :label, :sort_order)",
-      { ...row, sort_order: i }
-    )
-  );
-
-  await seedIfEmpty("locations", locations, (row, i) =>
-    connection.query(
-      "INSERT INTO locations (slug, title, subtitle, badge, highlight, image, sort_order) VALUES (:slug, :title, :subtitle, :badge, :highlight, :image, :sort_order)",
       { ...row, sort_order: i }
     )
   );

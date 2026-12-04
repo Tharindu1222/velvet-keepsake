@@ -10,9 +10,6 @@ const HERO_KEYS = Object.keys(defaultHeroSettings);
 
 const schema = z.object({
   hero_kicker: z.string().trim().max(255).optional(),
-  hero_heading_line1: z.string().trim().max(255).optional(),
-  hero_heading_line2: z.string().trim().max(255).optional(),
-  hero_heading_prefix: z.string().trim().max(255).optional(),
 });
 
 export async function GET() {

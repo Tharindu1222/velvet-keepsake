@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LuxuryFadeIn } from "@/components/LuxuryFadeIn";
+import AnimatedButton from "@/components/home/AnimatedButton";
+import PageHero from "@/components/home/PageHero";
+import { TEXT } from "@/components/home/styles";
 import { brand } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -72,7 +75,7 @@ const sections: { heading: string; body: React.ReactNode }[] = [
         about you at any time by emailing{" "}
         <a
           href={`mailto:${brand.email}`}
-          className="text-[#E5A93C] underline-offset-4 hover:underline"
+          className="text-white underline underline-offset-4 transition-colors hover:text-white/75"
         >
           {brand.email}
         </a>
@@ -84,43 +87,35 @@ const sections: { heading: string; body: React.ReactNode }[] = [
 
 export default function PrivacyPage() {
   return (
-    <div className="bg-[#0A0A0A] px-6 pb-28 pt-32 lg:px-10">
-      <article className="mx-auto max-w-3xl">
-        <p className="text-[11px] tracking-[0.3em] uppercase text-[#E5A93C]">
-          Legal
-        </p>
-        <h1 className="mt-4 font-display text-5xl text-[#F5F5F7] sm:text-6xl">
-          Privacy Policy
-        </h1>
-        <p className="mt-4 text-sm text-[#8E8E93]">
-          Last updated: October 2026
-        </p>
-        <p className="mt-8 text-base font-light leading-relaxed text-[#8E8E93]">
-          {brand.name} respects your privacy. This page explains what
-          information we collect through this website and how we handle it.
-        </p>
+    <div className="bg-black text-white">
+      <PageHero
+        eyebrow="Legal"
+        title="Privacy Policy"
+        copy="Last updated: October 2026"
+      />
 
-        <div className="mt-12 space-y-10">
+      <article className="mx-auto w-full max-w-4xl px-6 py-20 lg:py-28">
+        <LuxuryFadeIn>
+          <p className={`${TEXT} text-white/85`}>
+            {brand.name} respects your privacy. This page explains what
+            information we collect through this website and how we handle it.
+          </p>
+        </LuxuryFadeIn>
+
+        <div className="mt-12 space-y-4">
           {sections.map((s) => (
-            <section key={s.heading}>
-              <h2 className="font-display text-2xl text-[#F5F5F7]">
-                {s.heading}
-              </h2>
-              <div className="mt-3 text-sm leading-relaxed text-[#8E8E93]">
-                {s.body}
-              </div>
-            </section>
+            <LuxuryFadeIn key={s.heading}>
+              <section className="rounded-2xl border border-white/10 bg-[linear-gradient(64deg,#141414,transparent)] p-6 lg:p-8">
+                <h2 className="font-display text-3xl text-white">{s.heading}</h2>
+                <div className={`${TEXT} mt-4 text-white/85`}>{s.body}</div>
+              </section>
+            </LuxuryFadeIn>
           ))}
         </div>
 
-        <p className="mt-14">
-          <Link
-            href="/"
-            className="text-[11px] tracking-[0.24em] uppercase text-[#8E8E93] transition-colors hover:text-[#E5A93C]"
-          >
-            ← Back to home
-          </Link>
-        </p>
+        <div className="mt-12">
+          <AnimatedButton href="/">Back to home</AnimatedButton>
+        </div>
       </article>
     </div>
   );

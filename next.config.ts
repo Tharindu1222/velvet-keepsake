@@ -38,6 +38,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Reserve and Contact are one page now; old /reserve links go to /contact.
+  async redirects() {
+    return [
+      {
+        source: "/reserve",
+        destination: "/contact",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {

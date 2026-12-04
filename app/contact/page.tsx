@@ -1,85 +1,217 @@
+import Image from "next/image";
+import Link from "next/link";
 import { LuxuryFadeIn } from "@/components/LuxuryFadeIn";
-import InquiryForm from "@/components/InquiryForm";
 import SplitHeading from "@/components/SplitHeading";
-import { brand, social } from "@/lib/content";
+import InquiryForm from "@/components/InquiryForm";
+import PageHero from "@/components/home/PageHero";
+import SocialLinks from "@/components/home/SocialLinks";
+import AnimatedButton from "@/components/home/AnimatedButton";
+import { CONTAINER, H2, TEXT } from "@/components/home/styles";
+import { brand, categorySlides, homeImages } from "@/lib/content";
 
 export const metadata = {
   title: "Contact",
 };
 
-export default function ContactPage() {
+const iconProps = {
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.6,
+  className: "h-5 w-5",
+  "aria-hidden": true,
+} as const;
+
+function PhoneIcon() {
   return (
-    <div className="bg-[#0A0A0A] px-6 pb-28 pt-32 lg:px-10">
-      <div className="mx-auto grid max-w-6xl gap-16 lg:grid-cols-2">
-        <div>
+    <svg {...iconProps}>
+      <path
+        d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg {...iconProps}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3.5 7 8.5 6 8.5-6" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z" />
+      <circle cx="12" cy="10" r="2.4" />
+    </svg>
+  );
+}
+
+const cardClass =
+  "group flex items-center gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition-colors duration-500 hover:bg-[#202622] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+
+const staticCardClass =
+  "flex items-center gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5";
+
+const iconWrapClass =
+  "flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/20 text-white";
+
+const steps = [
+  {
+    title: "Send your details",
+    copy: "Tell us your date, your city and what you have in mind using the form.",
+  },
+  {
+    title: "We get back to you",
+    copy: "Our team reaches out within a day or two to discuss packages, availability, and your vision.",
+  },
+  {
+    title: "We tailor your day",
+    copy: "We guide package selection and tailor the services to your vision, wherever in Sri Lanka you celebrate.",
+  },
+];
+
+export default function ContactPage() {
+  const tel = brand.phone.replace(/\s/g, "");
+
+  return (
+    <div className="bg-black text-white">
+      <PageHero
+        eyebrow="Contact"
+        title="Let us capture your wedding journey"
+        copy="Connect with us to discuss your wedding photography needs, wherever in Sri Lanka your celebration awaits."
+        image={homeImages.introMedia}
+      />
+
+      {/* Contact details + form */}
+      <section className={CONTAINER}>
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <LuxuryFadeIn>
-            <p className="text-[11px] tracking-[0.3em] uppercase text-[#E5A93C]">
-              Contact
-            </p>
-          </LuxuryFadeIn>
-          <SplitHeading
-            as="h1"
-            immediate
-            className="mt-4 font-display text-5xl text-white sm:text-6xl"
-          >
-            Let us capture your wedding journey
-          </SplitHeading>
-          <LuxuryFadeIn delay={0.1}>
-            <p className="mt-4 text-base font-light leading-relaxed text-[#8E8E93]">
-              Connect with us to discuss your wedding photography needs,
-              wherever in Sri Lanka your celebration awaits.
-            </p>
-            <div className="mt-10 space-y-3 text-sm text-[#8E8E93]">
-              <p>
-                <a
-                  href={`tel:${brand.phone.replace(/\s/g, "")}`}
-                  className="hover:text-[#E5A93C]"
-                >
-                  {brand.phone}
-                </a>
+            <div className="lg:sticky lg:top-28">
+              <SplitHeading className={H2}>Talk to us</SplitHeading>
+              <p className={`${TEXT} mt-5 max-w-md text-white/85`}>
+                Call, write or message us, or send the form and we will get back to you.
               </p>
-              <p>
-                <a
-                  href={`mailto:${brand.email}`}
-                  className="hover:text-[#E5A93C]"
-                >
-                  {brand.email}
-                </a>
-              </p>
-              <p>{brand.address}</p>
+
+              <ul className="mt-10 space-y-4">
+                <li>
+                  <a href={`tel:${tel}`} className={cardClass}>
+                    <span className={iconWrapClass}>
+                      <PhoneIcon />
+                    </span>
+                    <span>
+                      <span className="block font-display text-lg italic text-white/75">
+                        Call us
+                      </span>
+                      <span className="block text-lg text-white">{brand.phone}</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a href={`mailto:${brand.email}`} className={cardClass}>
+                    <span className={iconWrapClass}>
+                      <MailIcon />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-display text-lg italic text-white/75">
+                        Email us
+                      </span>
+                      <span className="block break-words text-lg text-white">{brand.email}</span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <div className={staticCardClass}>
+                    <span className={iconWrapClass}>
+                      <PinIcon />
+                    </span>
+                    <span>
+                      <span className="block font-display text-lg italic text-white/75">
+                        Based in
+                      </span>
+                      <span className="block text-lg text-white">{brand.address}</span>
+                    </span>
+                  </div>
+                </li>
+              </ul>
+
+              <div className="mt-10">
+                <p className="mb-4 font-display text-lg italic text-white/75">Follow along</p>
+                <SocialLinks />
+              </div>
             </div>
-            <div className="mt-8 flex items-center gap-4 text-[11px] tracking-[0.2em] uppercase text-[#8E8E93]">
-              <a
-                href={social.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="border-b border-transparent pb-1 transition hover:border-[#E5A93C] hover:text-[#E5A93C]"
-              >
-                WhatsApp
-              </a>
-              <a
-                href={social.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="border-b border-transparent pb-1 transition hover:border-[#E5A93C] hover:text-[#E5A93C]"
-              >
-                Instagram
-              </a>
-              <a
-                href={social.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="border-b border-transparent pb-1 transition hover:border-[#E5A93C] hover:text-[#E5A93C]"
-              >
-                Facebook
-              </a>
+          </LuxuryFadeIn>
+
+          <LuxuryFadeIn delay={0.1}>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 lg:p-10">
+              <InquiryForm submitLabel="Get in touch" />
             </div>
           </LuxuryFadeIn>
         </div>
-        <LuxuryFadeIn delay={0.1}>
-          <InquiryForm submitLabel="Get in touch" />
-        </LuxuryFadeIn>
-      </div>
+      </section>
+
+      {/* How it works */}
+      <section className={`${CONTAINER} pt-0 lg:pt-0`}>
+        <SplitHeading className={`${H2} text-center`}>What happens next</SplitHeading>
+        <ol className="mt-14 grid gap-6 md:grid-cols-3">
+          {steps.map((step, i) => (
+            <li key={step.title}>
+              <LuxuryFadeIn delay={i * 0.08}>
+                <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-8">
+                  <p className="font-display text-6xl leading-none text-white/30">
+                    {String(i + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-6 font-display text-3xl text-white">{step.title}</h3>
+                  <p className={`${TEXT} mt-4 text-white/85`}>{step.copy}</p>
+                </div>
+              </LuxuryFadeIn>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* See our work */}
+      <section className={`${CONTAINER} pt-0 lg:pt-0`}>
+        <div className="text-center">
+          <SplitHeading className={H2}>See our work</SplitHeading>
+          <p className={`${TEXT} mx-auto mt-5 max-w-xl text-white/85`}>
+            Let us take you through some of our exclusive pieces of work.
+          </p>
+        </div>
+
+        <ul className="mt-14 grid gap-6 md:grid-cols-3">
+          {categorySlides.slice(0, 3).map((slide, i) => (
+            <li key={slide.label}>
+              <LuxuryFadeIn delay={i * 0.08}>
+                <Link
+                  href="/portfolio"
+                  className="group relative block aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-[#141414]"
+                >
+                  <Image
+                    src={slide.image}
+                    alt={slide.label}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="scale-105 object-cover transition duration-700 ease-out group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/20" />
+                  <p className="absolute bottom-0 left-0 right-0 p-6 font-display text-3xl text-white">
+                    {slide.label}
+                  </p>
+                </Link>
+              </LuxuryFadeIn>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-14 flex justify-center">
+          <AnimatedButton href="/portfolio">View Portfolio</AnimatedButton>
+        </div>
+      </section>
     </div>
   );
 }

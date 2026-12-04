@@ -1,45 +1,46 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
+import { setLenis } from "@/lib/smooth-scroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
-let normalized = false;
-
 /**
- * Mounted once at the root layout. Tells ScrollTrigger to take over
- * wheel/touch scroll normalization so that fast/rapid wheel bursts and
- * trackpad momentum scrolling produce smooth, evenly-spaced scroll
- * updates instead of the large, uneven jumps some browsers/devices
- * dispatch natively. This is the officially recommended fix for
- * shake/jitter on pinned + scrubbed ScrollTrigger sections.
- *
- * Guarded by a module-level flag + cleanup so React's dev-mode double
- * effect invocation (and page/route remounts) never register it twice
- * or leave a stale instance behind.
+ * Mounted once at the root layout. Runs Lenis smooth scrolling on the public site and
+ * drives it from GSAP's ticker so ScrollTrigger scrub/pin math reads the same scroll
+ * position every frame. Touch devices keep native momentum scrolling (Lenis leaves
+ * touch alone by default), reduced-motion users get native scrolling, and the admin
+ * panel is excluded because it relies on nested native scroll areas.
  */
 export default function ScrollSetup() {
+  const pathname = usePathname();
+  const isAdmin = pathname.startsWith("/admin");
+
   useEffect(() => {
     ScrollTrigger.config({ ignoreMobileResize: true });
+    if (isAdmin) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Coarse pointer (touch) devices already have native momentum scrolling;
-    // normalizeScroll hijacks it and causes jank, so skip it there.
-    if (window.matchMedia("(pointer: coarse)").matches) return;
+    const lenis = new Lenis({ lerp: 0.09, allowNestedScroll: true });
+    setLenis(lenis);
+    lenis.on("scroll", ScrollTrigger.update);
 
-    if (normalized) return;
-    normalized = true;
-
-    const scroller = ScrollTrigger.normalizeScroll(true);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      if (scroller && typeof scroller.kill === "function") {
-        scroller.kill();
-      }
-      normalized = false;
+      gsap.ticker.remove(tick);
+      gsap.ticker.lagSmoothing(500, 33);
+      lenis.destroy();
+      setLenis(null);
     };
-  }, []);
+  }, [isAdmin]);
 
   return null;
 }
