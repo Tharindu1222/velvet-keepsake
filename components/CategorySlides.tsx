@@ -6,13 +6,19 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { categorySlides } from "@/lib/content";
 import { LuxuryFadeIn } from "@/components/LuxuryFadeIn";
 import SplitHeading from "@/components/SplitHeading";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-export default function CategorySlides() {
+export type CategorySlide = {
+  id: number;
+  label: string;
+  copy: string;
+  image: string;
+};
+
+export default function CategorySlides({ slides }: { slides: CategorySlide[] }) {
   const [active, setActive] = useState(0);
   const blocks = useRef<(HTMLDivElement | null)[]>([]);
   const root = useRef<HTMLElement>(null);
@@ -79,9 +85,9 @@ export default function CategorySlides() {
       <div className="mx-auto grid max-w-[1440px] gap-16 px-6 lg:grid-cols-2 lg:px-12">
         {/* Sticky image stack (desktop) */}
         <div className="sticky top-0 hidden h-screen lg:block">
-          {categorySlides.map((slide, i) => (
+          {slides.map((slide, i) => (
             <div
-              key={slide.label}
+              key={slide.id}
               className="absolute inset-x-0 top-[calc(5rem+4vh)] bottom-[4vh] mx-auto w-[90%] overflow-hidden rounded-2xl transition-all duration-700 ease-out"
               style={{
                 opacity: active === i ? 1 : 0,
@@ -103,9 +109,9 @@ export default function CategorySlides() {
 
         {/* Text blocks — each one a full viewport tall on desktop */}
         <div className="lg:-order-1">
-          {categorySlides.map((slide, i) => (
+          {slides.map((slide, i) => (
             <div
-              key={slide.label}
+              key={slide.id}
               ref={(el) => {
                 blocks.current[i] = el;
               }}

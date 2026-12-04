@@ -31,6 +31,60 @@ export const photoCreateSchema = z.object({
   alt_text: z.string().trim().max(512).optional().nullable(),
 });
 
+const blockTitle = z.string().trim().min(1).max(255);
+const blockBody = z.string().trim().min(1).max(5000);
+
+export const pageBlockCreateSchema = z.discriminatedUnion("group_key", [
+  z.object({
+    group_key: z.literal("category"),
+    title: blockTitle,
+    body: blockBody,
+    image: imageUrlField,
+  }),
+  z.object({
+    group_key: z.literal("testimonial"),
+    title: blockTitle,
+    body: blockBody,
+    image: imageUrlField,
+  }),
+  z.object({
+    group_key: z.literal("cta"),
+    title: blockTitle,
+    body: blockBody,
+    image: imageUrlField,
+  }),
+  z.object({
+    group_key: z.literal("contact_hero"),
+    eyebrow: z.string().trim().min(1).max(255),
+    title: blockTitle,
+    body: blockBody,
+    image: imageUrlField,
+  }),
+  z.object({
+    group_key: z.literal("menu"),
+    image: imageUrlField,
+  }),
+]);
+
+export function pageBlockUpdateSchema(group: string) {
+  if (group === "menu") {
+    return z.object({ image: imageUrlField });
+  }
+  if (group === "contact_hero") {
+    return z.object({
+      eyebrow: z.string().trim().min(1).max(255),
+      title: blockTitle,
+      body: blockBody,
+      image: imageUrlField,
+    });
+  }
+  return z.object({
+    title: blockTitle,
+    body: blockBody,
+    image: imageUrlField,
+  });
+}
+
 export const photoUpdateSchema = z.object({
   category: photoCategorySchema.optional(),
   title: z.string().trim().max(255).nullable().optional(),

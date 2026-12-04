@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 const NAV_ITEMS = [
   { href: "/admin/inquiries", label: "Inquiries" },
   { href: "/admin/hero", label: "Hero Section" },
+  { href: "/admin/site-images", label: "Site Images" },
   { href: "/admin/about", label: "About Page" },
   { href: "/admin/services", label: "What We Offer" },
   { href: "/admin/spotlight", label: "Our Spotlight" },

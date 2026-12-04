@@ -4,7 +4,7 @@ import AnimatedButton from "@/components/home/AnimatedButton";
 import CtaSection from "@/components/home/CtaSection";
 import PageHero from "@/components/home/PageHero";
 import { CONTAINER, TEXT } from "@/components/home/styles";
-import { testimonials } from "@/lib/content";
+import { getPageBlocks, getSingletonBlock } from "@/lib/data";
 
 export const metadata = {
   title: "Reviews",
@@ -18,7 +18,12 @@ function QuoteIcon() {
   );
 }
 
-export default function ReviewsPage() {
+export default async function ReviewsPage() {
+  const [quotes, cta] = await Promise.all([
+    getPageBlocks("testimonial"),
+    getSingletonBlock("cta"),
+  ]);
+
   return (
     <div className="bg-black text-white">
       <PageHero
@@ -29,11 +34,11 @@ export default function ReviewsPage() {
 
       <section className={CONTAINER}>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((t, i) => (
-            <LuxuryFadeIn key={t.name} delay={(i % 3) * 0.06}>
+          {quotes.map((t, i) => (
+            <LuxuryFadeIn key={t.id} delay={(i % 3) * 0.06}>
               <figure className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-[#202622] transition-transform duration-500 hover:-translate-y-2">
                 <Image
-                  src={t.photo}
+                  src={t.image}
                   alt=""
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
@@ -45,8 +50,8 @@ export default function ReviewsPage() {
                     <QuoteIcon />
                     <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-white/10">
                       <Image
-                        src={t.photo}
-                        alt={t.name}
+                        src={t.image}
+                        alt={t.title}
                         fill
                         sizes="64px"
                         className="object-cover grayscale"
@@ -54,10 +59,10 @@ export default function ReviewsPage() {
                     </div>
                   </div>
                   <blockquote className={`${TEXT} mt-8 flex-1 text-white/85`}>
-                    <p>{t.quote}</p>
+                    <p>{t.body}</p>
                   </blockquote>
                   <figcaption className="mt-6 font-display text-xl text-white">
-                    {t.name}
+                    {t.title}
                   </figcaption>
                 </div>
               </figure>
@@ -70,7 +75,7 @@ export default function ReviewsPage() {
         </div>
       </section>
 
-      <CtaSection />
+      <CtaSection title={cta.title} copy={cta.body} image={cta.image} />
     </div>
   );
 }

@@ -7,7 +7,8 @@ import PageHero from "@/components/home/PageHero";
 import SocialLinks from "@/components/home/SocialLinks";
 import AnimatedButton from "@/components/home/AnimatedButton";
 import { CONTAINER, H2, TEXT } from "@/components/home/styles";
-import { brand, categorySlides, homeImages } from "@/lib/content";
+import { brand } from "@/lib/content";
+import { getPageBlocks, getSingletonBlock } from "@/lib/data";
 
 export const metadata = {
   title: "Contact",
@@ -75,16 +76,20 @@ const steps = [
   },
 ];
 
-export default function ContactPage() {
+export default async function ContactPage() {
   const tel = brand.phone.replace(/\s/g, "");
+  const [hero, categories] = await Promise.all([
+    getSingletonBlock("contact_hero"),
+    getPageBlocks("category"),
+  ]);
 
   return (
     <div className="bg-black text-white">
       <PageHero
-        eyebrow="Contact"
-        title="Let us capture your wedding journey"
-        copy="Connect with us to discuss your wedding photography needs, wherever in Sri Lanka your celebration awaits."
-        image={homeImages.introMedia}
+        eyebrow={hero.eyebrow}
+        title={hero.title}
+        copy={hero.body}
+        image={hero.image}
       />
 
       {/* Contact details + form */}
@@ -184,8 +189,8 @@ export default function ContactPage() {
         </div>
 
         <ul className="mt-14 grid gap-6 md:grid-cols-3">
-          {categorySlides.slice(0, 3).map((slide, i) => (
-            <li key={slide.label}>
+          {categories.slice(0, 3).map((slide, i) => (
+            <li key={slide.id}>
               <LuxuryFadeIn delay={i * 0.08}>
                 <Link
                   href="/portfolio"
@@ -193,14 +198,14 @@ export default function ContactPage() {
                 >
                   <Image
                     src={slide.image}
-                    alt={slide.label}
+                    alt={slide.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="scale-105 object-cover transition duration-700 ease-out group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/20" />
                   <p className="absolute bottom-0 left-0 right-0 p-6 font-display text-3xl text-white">
-                    {slide.label}
+                    {slide.title}
                   </p>
                 </Link>
               </LuxuryFadeIn>

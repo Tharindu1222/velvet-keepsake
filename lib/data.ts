@@ -6,6 +6,8 @@ import type {
   SpotlightRow,
   ShootImage,
   PackageRow,
+  PageBlock,
+  PageBlockGroup,
 } from "@/lib/db";
 import {
   heroSlides as staticHeroSlides,
@@ -13,6 +15,11 @@ import {
   services as staticServices,
   spotlight as staticSpotlight,
   packages as staticPackages,
+  categorySlides,
+  testimonials,
+  ctaContent,
+  contactHero,
+  homeImages,
 } from "@/lib/content";
 
 // hero_kicker is shown as the tagline under the logo on the home hero.
@@ -162,4 +169,94 @@ export async function getPackagesData(): Promise<PackageRow[]> {
     // fall through to static fallback
   }
   return staticPackages.map((p, i) => ({ id: -1 - i, ...p, sort_order: i }));
+}
+
+function block(
+  group: PageBlockGroup,
+  i: number,
+  fields: Pick<PageBlock, "slot_key" | "eyebrow" | "title" | "body" | "image">
+): PageBlock {
+  return { id: -1 - i, group_key: group, sort_order: i, ...fields };
+}
+
+function fallbackPageBlocks(group: PageBlockGroup): PageBlock[] {
+  if (group === "category") {
+    return categorySlides.map((s, i) =>
+      block("category", i, {
+        slot_key: `category-${i}`,
+        eyebrow: "",
+        title: s.label,
+        body: s.copy,
+        image: s.image,
+      })
+    );
+  }
+  if (group === "testimonial") {
+    return testimonials.map((t, i) =>
+      block("testimonial", i, {
+        slot_key: `testimonial-${i}`,
+        eyebrow: "",
+        title: t.name,
+        body: t.quote,
+        image: t.photo,
+      })
+    );
+  }
+  if (group === "cta") {
+    return [
+      block("cta", 0, {
+        slot_key: "cta",
+        eyebrow: "",
+        title: ctaContent.title,
+        body: ctaContent.copy,
+        image: ctaContent.image,
+      }),
+    ];
+  }
+  if (group === "contact_hero") {
+    return [
+      block("contact_hero", 0, {
+        slot_key: "contact_hero",
+        eyebrow: contactHero.eyebrow,
+        title: contactHero.title,
+        body: contactHero.copy,
+        image: contactHero.image,
+      }),
+    ];
+  }
+  return [
+    block("menu", 0, {
+      slot_key: "menu",
+      eyebrow: "",
+      title: "",
+      body: "",
+      image: homeImages.menuBackground,
+    }),
+  ];
+}
+
+export async function getSingletonBlock(
+  group: "cta" | "contact_hero" | "menu"
+): Promise<PageBlock> {
+  const rows = await getPageBlocks(group);
+  const row = rows[0] ?? fallbackPageBlocks(group)[0];
+  if (!row) throw new Error(`Missing page block: ${group}`);
+  return row;
+}
+
+export async function getPageBlocks(group: PageBlockGroup): Promise<PageBlock[]> {
+  try {
+    const pool = getPool();
+    const [rows] = await pool.query(
+      `SELECT id, group_key, slot_key, eyebrow, title, body, image, sort_order
+       FROM page_blocks WHERE group_key = :group
+       ORDER BY sort_order ASC, id ASC`,
+      { group }
+    );
+    const list = rows as PageBlock[];
+    if (list.length > 0) return list;
+  } catch {
+    // fall through to static fallback
+  }
+  return fallbackPageBlocks(group);
 }

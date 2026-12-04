@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Wordmark from "@/components/home/Wordmark";
 import SocialLinks from "@/components/home/SocialLinks";
-import { homeImages } from "@/lib/content";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -29,7 +28,7 @@ const menuRight = [
   { href: "/packages", label: "Packages" },
 ];
 
-export default function HomeHeader() {
+export default function HomeHeader({ menuBackground }: { menuBackground: string }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -137,7 +136,7 @@ export default function HomeHeader() {
             className="fixed inset-0 z-40 flex flex-col bg-black"
           >
             <Image
-              src={homeImages.menuBackground}
+              src={menuBackground}
               alt=""
               fill
               sizes="100vw"

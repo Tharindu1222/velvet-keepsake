@@ -112,3 +112,17 @@ CREATE TABLE IF NOT EXISTS packages (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_category (category)
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS page_blocks (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  group_key VARCHAR(32) NOT NULL,
+  slot_key VARCHAR(64) NOT NULL,
+  eyebrow VARCHAR(255) NOT NULL DEFAULT '',
+  title VARCHAR(255) NOT NULL DEFAULT '',
+  body TEXT NOT NULL,
+  image VARCHAR(1024) NOT NULL DEFAULT '',
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_page_blocks_slot (slot_key),
+  INDEX idx_page_blocks_group (group_key, sort_order)
+) ENGINE=InnoDB;

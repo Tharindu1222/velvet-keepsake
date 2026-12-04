@@ -6,14 +6,18 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { testimonials } from "@/lib/content";
 import { LuxuryFadeIn } from "@/components/LuxuryFadeIn";
 import SplitHeading from "@/components/SplitHeading";
 import CircleButton from "@/components/home/CircleButton";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-type Testimonial = (typeof testimonials)[number];
+export type Testimonial = {
+  id: number;
+  name: string;
+  photo: string;
+  quote: string;
+};
 
 const columnMask =
   "linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent)";
@@ -66,7 +70,7 @@ function Card({ t, decorative = false }: { t: Testimonial; decorative?: boolean 
     </article>
   );
 }
-export default function TestimonialsGrid() {
+export default function TestimonialsGrid({ items }: { items: Testimonial[] }) {
   const root = useRef<HTMLElement>(null);
   const colA = useRef<HTMLDivElement>(null);
   const colB = useRef<HTMLDivElement>(null);
@@ -90,8 +94,8 @@ export default function TestimonialsGrid() {
     { scope: root }
   );
 
-  const odd = testimonials.filter((_, i) => i % 2 === 0);
-  const even = testimonials.filter((_, i) => i % 2 === 1);
+  const odd = items.filter((_, i) => i % 2 === 0);
+  const even = items.filter((_, i) => i % 2 === 1);
   const repeat = (list: Testimonial[]) => [...list, ...list, ...list];
 
   return (
@@ -116,8 +120,8 @@ export default function TestimonialsGrid() {
 
         {/* Mobile / tablet: simple stack */}
         <div className="grid gap-4 sm:grid-cols-2 lg:hidden">
-          {testimonials.map((t) => (
-            <Card key={t.name} t={t} />
+          {items.map((t) => (
+            <Card key={t.id} t={t} />
           ))}
         </div>
 

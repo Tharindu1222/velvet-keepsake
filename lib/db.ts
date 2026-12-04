@@ -107,6 +107,24 @@ export type PackageCategory =
   | "Wedding"
   | "Special Offer";
 
+export type PageBlockGroup =
+  | "category"
+  | "testimonial"
+  | "cta"
+  | "contact_hero"
+  | "menu";
+
+export type PageBlock = {
+  id: number;
+  group_key: PageBlockGroup;
+  slot_key: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  image: string;
+  sort_order: number;
+};
+
 export type PackageRow = {
   id: number;
   category: string;

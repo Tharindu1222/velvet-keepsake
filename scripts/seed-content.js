@@ -66,6 +66,19 @@ const spotlight = [
   { couple: "Inami & Dimuth", type: "Casual Shoot", location: "Ella", image: "https://images.unsplash.com/photo-1583939411023-14783179e581?w=1000&q=80" },
 ];
 
+const pageBlocks = [
+  { group_key: "category", slot_key: "category-weddings", eyebrow: "", title: "Weddings", body: "Elegantly composed, natural frames that reflect your unique love story. From the getting-ready moments to the final dance, candid and classic images are remembered as vividly as they were lived.", image: "https://images.unsplash.com/photo-1519741497674-611481863552?w=1400&q=80" },
+  { group_key: "category", slot_key: "category-engagement", eyebrow: "", title: "Engagement", body: "Romantic sessions at the island's most scenic spots, from Galle's ramparts to Ella's tea hills and Sigiriya's plains, before the big day arrives.", image: "https://images.unsplash.com/photo-1763030597070-6ec70fdea04b?w=1400&q=80" },
+  { group_key: "category", slot_key: "category-casual", eyebrow: "", title: "Casual Shoots", body: "Relaxed, unposed sessions that capture the chemistry between you. Playful, personal and beautifully honest.", image: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1400&q=80" },
+  { group_key: "testimonial", slot_key: "testimonial-dilthi", eyebrow: "", title: "Dilthi Fernando", body: "An incredible team with a unique style of capturing moments — the edit is perfect, and every frame feels intentional.", image: "https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=400&q=80" },
+  { group_key: "testimonial", slot_key: "testimonial-imalsha", eyebrow: "", title: "Imalsha & Shanaka", body: "We had never experienced professional photography until our wedding day. They were the first name that came to mind — and they exceeded it.", image: "https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=400&q=80" },
+  { group_key: "testimonial", slot_key: "testimonial-dinithi", eyebrow: "", title: "Dinithi Bandara", body: "Professionalism shines through every picture. The quality, editing, and creativity were amazing and mesmerizing.", image: "https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=400&q=80" },
+  { group_key: "testimonial", slot_key: "testimonial-thamara", eyebrow: "", title: "Thamara Rajawardena", body: "The photographer you can trust. Efficient, friendly, and albums delivered on time — not years later.", image: "https://images.unsplash.com/photo-1716388343057-9199e096ffaf?w=400&q=80" },
+  { group_key: "cta", slot_key: "cta", eyebrow: "", title: "Let Us Capture Your Wedding Journey", body: "Connect with us to discuss your photography needs, wherever in Sri Lanka your celebration awaits.", image: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=2400&q=85" },
+  { group_key: "contact_hero", slot_key: "contact_hero", eyebrow: "Contact", title: "Let us capture your wedding journey", body: "Connect with us to discuss your wedding photography needs, wherever in Sri Lanka your celebration awaits.", image: "https://images.unsplash.com/photo-1748491829292-859b8ba52481?w=2400&q=85" },
+  { group_key: "menu", slot_key: "menu", eyebrow: "", title: "", body: "", image: "https://images.unsplash.com/photo-1519741497674-611481863552?w=2000&q=75" },
+];
+
 const packages = [
   { category: "Pre-Shoot", name: "Simple Bliss", subtitle: "", price: 25000, badge: "", features: ["2 Hours Session at a Preferred Location", "1 Outfit Change", "50 Professionally Retouched High-Resolution Images", "Online Gallery"].join("\n"), is_featured: 0 },
   { category: "Pre-Shoot", name: "Memories in Frame", subtitle: "", price: 40000, badge: "", features: ["3 Hours Session (Up to 2 Locations)", "2–3 Outfit Changes", "80 Professionally Retouched High-Resolution Images", "Online Gallery + USB", "1 Framed Enlargement (12×18)"].join("\n"), is_featured: 0 },
@@ -133,6 +146,13 @@ async function main() {
   await seedIfEmpty("spotlight", spotlight, (row, i) =>
     connection.query(
       "INSERT INTO spotlight (couple, type, location, image, sort_order) VALUES (:couple, :type, :location, :image, :sort_order)",
+      { ...row, sort_order: i }
+    )
+  );
+
+  await seedIfEmpty("page_blocks", pageBlocks, (row, i) =>
+    connection.query(
+      "INSERT INTO page_blocks (group_key, slot_key, eyebrow, title, body, image, sort_order) VALUES (:group_key, :slot_key, :eyebrow, :title, :body, :image, :sort_order)",
       { ...row, sort_order: i }
     )
   );

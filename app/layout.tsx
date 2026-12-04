@@ -5,6 +5,7 @@ import PageTransition from "@/components/PageTransition";
 import ScrollSetup from "@/components/ScrollSetup";
 import HomeHeader from "@/components/home/HomeHeader";
 import HomeFooter from "@/components/home/HomeFooter";
+import { getSingletonBlock } from "@/lib/data";
 
 const display = Cormorant_Garamond({
   variable: "--font-display",
@@ -27,11 +28,13 @@ export const metadata: Metadata = {
     "Sri Lanka's finest wedding photography — island-wide coverage from Colombo and Kandy to Galle, Ella, and beyond.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const menu = await getSingletonBlock("menu");
+
   return (
     <html
       lang="en"
@@ -40,7 +43,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col antialiased">
         <ScrollSetup />
-        <HomeHeader />
+        <HomeHeader menuBackground={menu.image} />
         <main className="flex-1">
           <PageTransition>{children}</PageTransition>
         </main>

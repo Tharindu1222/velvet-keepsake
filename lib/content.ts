@@ -439,13 +439,26 @@ export const testimonials = [
   },
 ];
 
-// Imagery for the home page sections that are not DB-driven.
+// Fallback photos when page_blocks has no rows yet.
 export const homeImages = {
   introMedia:
     "https://images.unsplash.com/photo-1748491829292-859b8ba52481?w=2400&q=85",
   cta: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=2400&q=85",
   menuBackground:
     "https://images.unsplash.com/photo-1519741497674-611481863552?w=2000&q=75",
+};
+
+export const ctaContent = {
+  title: "Let Us Capture Your Wedding Journey",
+  copy: "Connect with us to discuss your photography needs, wherever in Sri Lanka your celebration awaits.",
+  image: homeImages.cta,
+};
+
+export const contactHero = {
+  eyebrow: "Contact",
+  title: "Let us capture your wedding journey",
+  copy: "Connect with us to discuss your wedding photography needs, wherever in Sri Lanka your celebration awaits.",
+  image: homeImages.introMedia,
 };
 
 export const bookingSlides = [
