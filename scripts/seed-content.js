@@ -216,7 +216,11 @@ async function main() {
   console.log("✓ Content seed complete");
 }
 
-main().catch((err) => {
-  console.error("Content seed failed:", err.message);
-  process.exit(1);
-});
+module.exports = { main };
+
+if (require.main === module) {
+  main().catch((err) => {
+    console.error("Content seed failed:", err.message);
+    process.exit(1);
+  });
+}

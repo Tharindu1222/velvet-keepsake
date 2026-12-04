@@ -31,8 +31,15 @@ async function main() {
   loadEnvFile(path.join(process.cwd(), ".env.local"));
   loadEnvFile(path.join(process.cwd(), ".env"));
 
-  const sqlPath = path.join(process.cwd(), "scripts", "schema.sql");
-  const sql = fs.readFileSync(sqlPath, "utf8");
+  const sqlPath = path.join(__dirname, "schema.sql");
+  let sql = fs.readFileSync(sqlPath, "utf8");
+
+  // schema.sql is written for "velvet_keepsake"; honour MYSQL_DATABASE if it differs.
+  const dbName = process.env.MYSQL_DATABASE || "velvet_keepsake";
+  if (!/^[A-Za-z0-9_]+$/.test(dbName)) {
+    throw new Error("MYSQL_DATABASE may only contain letters, digits and underscores");
+  }
+  sql = sql.replace(/velvet_keepsake/g, dbName);
 
   const connection = await mysql.createConnection({
     host: process.env.MYSQL_HOST || "127.0.0.1",
@@ -44,10 +51,14 @@ async function main() {
 
   await connection.query(sql);
   await connection.end();
-  console.log("✓ MySQL schema applied (velvet_keepsake)");
+  console.log(`✓ MySQL schema applied (${dbName})`);
 }
 
-main().catch((err) => {
-  console.error("MySQL setup failed:", err.message);
-  process.exit(1);
-});
+module.exports = { main, loadEnvFile };
+
+if (require.main === module) {
+  main().catch((err) => {
+    console.error("MySQL setup failed:", err.message);
+    process.exit(1);
+  });
+}

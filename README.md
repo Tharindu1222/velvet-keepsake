@@ -38,6 +38,19 @@ mysql -u root -p < scripts/schema.sql
 2. Copy **Cloud name**, **API Key**, **API Secret** into `.env.local`  
 3. Admin uploads land in folder `velvet-keepsake`
 
+### 3b. One-command start (new machine)
+
+With MySQL running and `.env` filled in:
+
+```bash
+npm install
+npm start
+```
+
+`npm start` waits for MySQL, creates the database and tables, seeds starter content into empty tables, builds the site when there is no current build, and starts the server. It is safe to run repeatedly. Set `SKIP_DB_BOOTSTRAP=1` to skip the database step, or `PORT` to change the port. `npm run db:init` runs only the database setup and seed.
+
+The MySQL user in `.env` needs permission to create the database (or create the database yourself first). MySQL itself must be installed and running; `npm start` does not install it.
+
 ### 4. Dev server
 
 ```bash
