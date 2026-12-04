@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/admin/services", label: "What We Offer" },
   { href: "/admin/spotlight", label: "Our Spotlight" },
   { href: "/admin/packages", label: "Packages" },
+  { href: "/admin/shutter-vibes", label: "Shutter Vibes" },
 ];
 
 export default function AdminSidebar() {

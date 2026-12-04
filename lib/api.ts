@@ -40,7 +40,11 @@ export function parsePositiveIntId(raw: string): number | null {
 }
 
 /** Allowed hosts for stored image URLs (matches next.config remotePatterns). */
-const IMAGE_HOSTS = new Set(["res.cloudinary.com", "images.unsplash.com"]);
+const IMAGE_HOSTS = new Set([
+  "res.cloudinary.com",
+  "images.unsplash.com",
+  "images.pexels.com",
+]);
 
 export function isAllowedImageUrl(url: string): boolean {
   try {
@@ -53,5 +57,5 @@ export function isAllowedImageUrl(url: string): boolean {
 }
 
 export function imageUrlSchemaMessage() {
-  return "Image must be an https URL on res.cloudinary.com or images.unsplash.com";
+  return "Image must be an https URL on res.cloudinary.com, images.unsplash.com or images.pexels.com";
 }

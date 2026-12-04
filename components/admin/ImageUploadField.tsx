@@ -2,9 +2,13 @@
 
 import { ChangeEvent, ClipboardEvent, useState } from "react";
 
-const ALLOWED_IMAGE_HOSTS = new Set(["res.cloudinary.com", "images.unsplash.com"]);
+const ALLOWED_IMAGE_HOSTS = new Set([
+  "res.cloudinary.com",
+  "images.unsplash.com",
+  "images.pexels.com",
+]);
 const URL_ERROR =
-  "Image must be an https URL on res.cloudinary.com or images.unsplash.com";
+  "Image must be an https URL on res.cloudinary.com, images.unsplash.com or images.pexels.com";
 
 function isAllowedImageUrl(raw: string): boolean {
   try {

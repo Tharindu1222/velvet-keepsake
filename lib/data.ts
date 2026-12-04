@@ -8,6 +8,9 @@ import type {
   PackageRow,
   PageBlock,
   PageBlockGroup,
+  ShutterFrame,
+  ShutterService,
+  ShutterSettings,
 } from "@/lib/db";
 import {
   heroSlides as staticHeroSlides,
@@ -20,6 +23,9 @@ import {
   ctaContent,
   contactHero,
   homeImages,
+  shutterFrames as staticShutterFramesContent,
+  shutterServices as staticShutterServicesContent,
+  shutterSettingsDefaults,
 } from "@/lib/content";
 
 // hero_kicker is shown as the tagline under the logo on the home hero.
@@ -259,4 +265,69 @@ export async function getPageBlocks(group: PageBlockGroup): Promise<PageBlock[]>
     // fall through to static fallback
   }
   return fallbackPageBlocks(group);
+}
+
+function staticShutterFrames(): ShutterFrame[] {
+  return staticShutterFramesContent.map((f, i) => ({
+    id: -1 - i,
+    title: f.title,
+    category: f.category,
+    image: f.image,
+    featured: f.featured ? 1 : 0,
+    sort_order: i,
+  }));
+}
+
+export async function getShutterFrames(): Promise<ShutterFrame[]> {
+  try {
+    const pool = getPool();
+    const [rows] = await pool.query(
+      "SELECT id, title, category, image, featured, sort_order FROM shutter_frames ORDER BY sort_order ASC, id ASC"
+    );
+    const list = rows as ShutterFrame[];
+    if (list.length > 0) return list;
+  } catch {
+    // fall through to static fallback
+  }
+  return staticShutterFrames();
+}
+
+/** First 5 featured frames in order; if none are featured, the first 5 frames. */
+export async function getFeaturedShutterFrames(): Promise<ShutterFrame[]> {
+  const all = await getShutterFrames();
+  const featured = all.filter((f) => Boolean(f.featured));
+  return (featured.length > 0 ? featured : all).slice(0, 5);
+}
+
+export async function getShutterServices(): Promise<ShutterService[]> {
+  try {
+    const pool = getPool();
+    const [rows] = await pool.query(
+      "SELECT id, slug, label, copy, image_1, image_2, sort_order FROM shutter_services ORDER BY sort_order ASC, id ASC"
+    );
+    const list = rows as ShutterService[];
+    if (list.length > 0) return list;
+  } catch {
+    // fall through to static fallback
+  }
+  return staticShutterServicesContent.map((s, i) => ({ id: -1 - i, ...s, sort_order: i }));
+}
+
+export async function getShutterSettings(): Promise<ShutterSettings> {
+  try {
+    const pool = getPool();
+    const [rows] = await pool.query(
+      "SELECT setting_key, setting_value FROM site_settings WHERE setting_key LIKE 'shutter\\_%'"
+    );
+    const list = rows as { setting_key: string; setting_value: string }[];
+    const map: ShutterSettings = { ...shutterSettingsDefaults };
+    for (const row of list) {
+      if (row.setting_key in shutterSettingsDefaults && row.setting_value.trim() !== "") {
+        map[row.setting_key as keyof ShutterSettings] = row.setting_value;
+      }
+    }
+    return map;
+  } catch {
+    return { ...shutterSettingsDefaults };
+  }
 }

@@ -136,3 +136,32 @@ export type PackageRow = {
   is_featured: number;
   sort_order: number;
 };
+
+export type ShutterCategory = "Portraits" | "Events" | "Brand";
+
+export type ShutterFrame = {
+  id: number;
+  title: string;
+  category: ShutterCategory;
+  image: string;
+  featured: number;
+  sort_order: number;
+};
+
+export type ShutterService = {
+  id: number;
+  slug: string;
+  label: string;
+  copy: string;
+  image_1: string;
+  image_2: string;
+  sort_order: number;
+};
+
+export type ShutterSettings = {
+  shutter_hero_image: string;
+  shutter_closing_image: string;
+  shutter_phone: string;
+  shutter_email: string;
+  shutter_address: string;
+};

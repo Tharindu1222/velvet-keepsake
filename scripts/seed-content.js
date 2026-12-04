@@ -30,10 +30,10 @@ function loadEnvFile(filePath) {
 }
 
 const heroSlides = [
-  { image: "https://images.unsplash.com/photo-1751247026229-518bfec9b5e6?w=2400&q=90", place: "Sigiriya" },
-  { image: "https://images.unsplash.com/photo-1748491829292-859b8ba52481?w=2400&q=90", place: "Galle" },
-  { image: "https://images.unsplash.com/photo-1763030597070-6ec70fdea04b?w=2400&q=90", place: "Ella" },
-  { image: "https://images.unsplash.com/photo-1580910531902-1112518b26ea?w=2400&q=90", place: "Mirissa" },
+  { image: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=2400&q=90", place: "Sigiriya" },
+  { image: "https://images.unsplash.com/photo-1529636798458-92182e662485?w=2400&q=90", place: "Galle" },
+  { image: "https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=2400&q=90", place: "Ella" },
+  { image: "https://images.unsplash.com/photo-1502635385003-ee1e6a1a742d?w=2400&q=90", place: "Mirissa" },
 ];
 
 const heroStats = [
@@ -50,7 +50,7 @@ const heroSettings = {
 const services = [
   { title: "Wedding Photography", copy: "Elegantly composed and natural images that reflect your unique love story — candid and classic frames remembered as vividly as they were lived.", image: "https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&q=80" },
   { title: "Island Destination Weddings", copy: "On-location photography across Sri Lanka's most breathtaking backdrops — from tropical southern shores to misty hill-country estates.", image: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=1200&q=80" },
-  { title: "Pre-Wedding & Engagement Shoots", copy: "Romantic sessions at the island's most scenic spots — Galle's ramparts, Ella's tea hills, Sigiriya's plains — before the big day arrives.", image: "https://images.unsplash.com/photo-1763030597070-6ec70fdea04b?w=1200&q=80" },
+  { title: "Pre-Wedding & Engagement Shoots", copy: "Romantic sessions at the island's most scenic spots — Galle's ramparts, Ella's tea hills, Sigiriya's plains — before the big day arrives.", image: "https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=1200&q=80" },
   { title: "Heritage Ceremonies", copy: "Deep cultural understanding for traditional Sri Lankan celebrations — rituals, colour, and joy documented with reverence and craft.", image: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1200&q=80" },
 ];
 
@@ -61,21 +61,21 @@ const spotlight = [
   { couple: "Mihiri & Simon", type: "Casual Shoot", location: "Galle", image: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1000&q=80" },
   { couple: "Anna & Vladimir", type: "Destination Wedding", location: "Bentota", image: "https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=1000&q=80" },
   { couple: "Celia & Tom", type: "Wedding Photography", location: "Kandy", image: "https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=1000&q=80" },
-  { couple: "Laura & Amar", type: "Wedding Photography", location: "Mirissa", image: "https://images.unsplash.com/photo-1716388343057-9199e096ffaf?w=1000&q=80" },
+  { couple: "Laura & Amar", type: "Wedding Photography", location: "Mirissa", image: "https://images.unsplash.com/photo-1532712938310-34cb3982ef74?w=1000&q=80" },
   { couple: "Helen & Dilrukshan", type: "Wedding Photography", location: "Colombo", image: "https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=1000&q=80" },
   { couple: "Inami & Dimuth", type: "Casual Shoot", location: "Ella", image: "https://images.unsplash.com/photo-1583939411023-14783179e581?w=1000&q=80" },
 ];
 
 const pageBlocks = [
   { group_key: "category", slot_key: "category-weddings", eyebrow: "", title: "Weddings", body: "Elegantly composed, natural frames that reflect your unique love story. From the getting-ready moments to the final dance, candid and classic images are remembered as vividly as they were lived.", image: "https://images.unsplash.com/photo-1519741497674-611481863552?w=1400&q=80" },
-  { group_key: "category", slot_key: "category-engagement", eyebrow: "", title: "Engagement", body: "Romantic sessions at the island's most scenic spots, from Galle's ramparts to Ella's tea hills and Sigiriya's plains, before the big day arrives.", image: "https://images.unsplash.com/photo-1763030597070-6ec70fdea04b?w=1400&q=80" },
+  { group_key: "category", slot_key: "category-engagement", eyebrow: "", title: "Engagement", body: "Romantic sessions at the island's most scenic spots, from Galle's ramparts to Ella's tea hills and Sigiriya's plains, before the big day arrives.", image: "https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=1400&q=80" },
   { group_key: "category", slot_key: "category-casual", eyebrow: "", title: "Casual Shoots", body: "Relaxed, unposed sessions that capture the chemistry between you. Playful, personal and beautifully honest.", image: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1400&q=80" },
   { group_key: "testimonial", slot_key: "testimonial-dilthi", eyebrow: "", title: "Dilthi Fernando", body: "An incredible team with a unique style of capturing moments — the edit is perfect, and every frame feels intentional.", image: "https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=400&q=80" },
   { group_key: "testimonial", slot_key: "testimonial-imalsha", eyebrow: "", title: "Imalsha & Shanaka", body: "We had never experienced professional photography until our wedding day. They were the first name that came to mind — and they exceeded it.", image: "https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=400&q=80" },
   { group_key: "testimonial", slot_key: "testimonial-dinithi", eyebrow: "", title: "Dinithi Bandara", body: "Professionalism shines through every picture. The quality, editing, and creativity were amazing and mesmerizing.", image: "https://images.unsplash.com/photo-1460978812857-470ed1c77af0?w=400&q=80" },
-  { group_key: "testimonial", slot_key: "testimonial-thamara", eyebrow: "", title: "Thamara Rajawardena", body: "The photographer you can trust. Efficient, friendly, and albums delivered on time — not years later.", image: "https://images.unsplash.com/photo-1716388343057-9199e096ffaf?w=400&q=80" },
+  { group_key: "testimonial", slot_key: "testimonial-thamara", eyebrow: "", title: "Thamara Rajawardena", body: "The photographer you can trust. Efficient, friendly, and albums delivered on time — not years later.", image: "https://images.unsplash.com/photo-1532712938310-34cb3982ef74?w=400&q=80" },
   { group_key: "cta", slot_key: "cta", eyebrow: "", title: "Let Us Capture Your Wedding Journey", body: "Connect with us to discuss your photography needs, wherever in Sri Lanka your celebration awaits.", image: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=2400&q=85" },
-  { group_key: "contact_hero", slot_key: "contact_hero", eyebrow: "Contact", title: "Let us capture your wedding journey", body: "Connect with us to discuss your wedding photography needs, wherever in Sri Lanka your celebration awaits.", image: "https://images.unsplash.com/photo-1748491829292-859b8ba52481?w=2400&q=85" },
+  { group_key: "contact_hero", slot_key: "contact_hero", eyebrow: "Contact", title: "Let us capture your wedding journey", body: "Connect with us to discuss your wedding photography needs, wherever in Sri Lanka your celebration awaits.", image: "https://images.unsplash.com/photo-1529636798458-92182e662485?w=2400&q=85" },
   { group_key: "menu", slot_key: "menu", eyebrow: "", title: "", body: "", image: "https://images.unsplash.com/photo-1519741497674-611481863552?w=2000&q=75" },
 ];
 
@@ -97,6 +97,28 @@ const packages = [
   { category: "Special Offer", name: "Special Wedding Package", subtitle: "Enlargements + Thanking Cards", price: 85000, badge: "Special Offer", features: ["Main Photo Session + Wedding Ceremony + Reception", "10 Hours Coverage · 1 Photographer", "250+ Professionally Retouched Images", "All Unedited Photos", "2 Framed Enlargements (16×24) + 1 Framed Enlargement (12×18)", "100 Thanking Cards"].join("\n"), is_featured: 0 },
 ];
 
+function pexels(id, width) {
+  return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`;
+}
+
+// Same data and order as shutterFrames in lib/content.ts (static fallback); keep both in sync.
+const shutterFrames = [
+  { title: "Street portrait", category: "Portraits", image: pexels(1239291, 1200), featured: 1 },
+  { title: "Studio portrait", category: "Portraits", image: pexels(1689731, 1200), featured: 1 },
+  { title: "Personal portrait", category: "Portraits", image: pexels(2379004, 1200), featured: 0 },
+  { title: "Portrait session", category: "Portraits", image: pexels(774909, 1200), featured: 0 },
+  { title: "Live event", category: "Events", image: pexels(2608517, 1200), featured: 1 },
+  { title: "Editorial portrait", category: "Portraits", image: pexels(2709388, 1200), featured: 1 },
+  { title: "Brand headshot", category: "Brand", image: pexels(1181690, 1200), featured: 0 },
+  { title: "Brand story", category: "Brand", image: pexels(1181519, 1200), featured: 0 },
+  { title: "Team session", category: "Brand", image: pexels(3184291, 1200), featured: 1 },
+];
+
+const shutterServices = [
+  { slug: "portraits", label: "Portraits", copy: "Individuals, families, and personal sessions. Natural light where it works, studio light where it does not.", image_1: pexels(1239291, 1400), image_2: pexels(2379004, 900) },
+  { slug: "events", label: "Events", copy: "Birthdays, graduations, launches, and gatherings. We shoot the day as it happens and never turn it into a wedding.", image_1: pexels(2608517, 1400), image_2: pexels(3184291, 900) },
+  { slug: "brand", label: "Brand", copy: "Headshots, team sessions, and pictures a business can use. Clear, current, and ready for a website or profile.", image_1: pexels(1181690, 1400), image_2: pexels(1181519, 900) },
+];
 async function main() {
   loadEnvFile(path.join(process.cwd(), ".env.local"));
   loadEnvFile(path.join(process.cwd(), ".env"));
@@ -164,6 +186,19 @@ async function main() {
     )
   );
 
+  await seedIfEmpty("shutter_frames", shutterFrames, (row, i) =>
+    connection.query(
+      "INSERT INTO shutter_frames (title, category, image, featured, sort_order) VALUES (:title, :category, :image, :featured, :sort_order)",
+      { ...row, sort_order: i }
+    )
+  );
+
+  await seedIfEmpty("shutter_services", shutterServices, (row, i) =>
+    connection.query(
+      "INSERT INTO shutter_services (slug, label, copy, image_1, image_2, sort_order) VALUES (:slug, :label, :copy, :image_1, :image_2, :sort_order)",
+      { ...row, sort_order: i }
+    )
+  );
   const [existingSettings] = await connection.query("SELECT COUNT(*) AS c FROM site_settings");
   if (existingSettings[0].c > 0) {
     console.log(`- site_settings: already has ${existingSettings[0].c} row(s), skipping`);

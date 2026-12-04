@@ -14,7 +14,7 @@ export default function InquiriesManager() {
     setLoading(true);
     setLoadError("");
     try {
-      const res = await fetch("/api/inquiries");
+      const res = await fetch("/api/inquiries?brand=velvet");
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         throw new Error(

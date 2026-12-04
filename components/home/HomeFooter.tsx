@@ -1,10 +1,41 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Wordmark from "@/components/home/Wordmark";
 import SocialLinks from "@/components/home/SocialLinks";
-import { brand } from "@/lib/content";
+import { brand, isShutterVibesPath, shutterBrand } from "@/lib/content";
+
+// Shutter Vibes footer, same three-column layout as the Wedlock reference:
+// parent brand, sub-brand, then useful links.
+const shutterColumns = [
+  {
+    title: "Velvet Keepsake",
+    links: [
+      { href: "/", label: "Home" },
+      { href: "/about", label: "About Us" },
+      { href: "/portfolio", label: "Portfolio" },
+      { href: "/reviews", label: "Reviews" },
+    ],
+  },
+  {
+    title: "Shutter Vibes",
+    links: [
+      { href: "/shutter-vibes", label: "Home" },
+      { href: "/shutter-vibes#services", label: "Services" },
+      { href: "/shutter-vibes/portfolio", label: "Portfolio" },
+    ],
+  },
+  {
+    title: "Useful Links",
+    links: [
+      { href: "/shutter-vibes/contact", label: "Contact" },
+      { href: "/shutter-vibes/contact", label: "Start an enquiry" },
+      { href: "/#faq", label: "FAQ" },
+    ],
+  },
+];
 
 const columns = [
   {
@@ -26,6 +57,7 @@ const columns = [
     title: "Useful Links",
     links: [
       { href: "/contact", label: "Contact" },
+      { href: "/shutter-vibes", label: "Shutter Vibes" },
       { href: "/#faq", label: "FAQ" },
     ],
   },
@@ -60,20 +92,38 @@ function PinIcon() {
   );
 }
 
-export default function HomeFooter() {
+type ShutterContact = { phone: string; email: string; address: string };
+
+export default function HomeFooter({ shutterContact }: { shutterContact?: ShutterContact }) {
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return null;
 
-  const tel = brand.phone.replace(/\s/g, "");
+  const onShutter = isShutterVibesPath(pathname);
+  const footerColumns = onShutter ? shutterColumns : columns;
+  const brandName = onShutter ? shutterBrand.name : brand.name;
+  const contact = onShutter && shutterContact ? shutterContact : brand;
+  const tel = contact.phone.replace(/\s/g, "");
 
   return (
     <footer className="relative z-10 bg-[linear-gradient(#080808,transparent)] bg-black text-white">
       <div className="mx-auto w-full max-w-[90rem] px-6 pb-16 pt-20 lg:px-12 lg:pt-24">
         <div className="grid gap-16 lg:grid-cols-2 lg:gap-[4vw]">
           <div>
-            <Link href="/" aria-label="Velvet Keepsake, home" className="mb-6 inline-block">
-              <Wordmark size="footer" />
-            </Link>
+            {onShutter ? (
+              <Link href={shutterBrand.home} aria-label="Shutter Vibes, home" className="mb-6 inline-block">
+                <Image
+                  src={shutterBrand.logo}
+                  alt="Shutter Vibes"
+                  width={shutterBrand.logoWidth}
+                  height={shutterBrand.logoHeight}
+                  className="h-12 w-auto"
+                />
+              </Link>
+            ) : (
+              <Link href="/" aria-label="Velvet Keepsake, home" className="mb-6 inline-block">
+                <Wordmark size="footer" />
+              </Link>
+            )}
 
             <div className="mb-6 flex flex-col gap-4 text-base">
               <a
@@ -83,22 +133,22 @@ export default function HomeFooter() {
                 <span className={iconWrap}>
                   <PhoneIcon />
                 </span>
-                {brand.phone}
+                {contact.phone}
               </a>
               <a
-                href={`mailto:${brand.email}`}
+                href={`mailto:${contact.email}`}
                 className="flex items-center gap-3 transition-[padding] duration-300 hover:pl-2"
               >
                 <span className={iconWrap}>
                   <MailIcon />
                 </span>
-                {brand.email}
+                {contact.email}
               </a>
               <p className="flex items-center gap-3">
                 <span className={iconWrap}>
                   <PinIcon />
                 </span>
-                {brand.address}
+                {contact.address}
               </p>
             </div>
 
@@ -106,7 +156,7 @@ export default function HomeFooter() {
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
-            {columns.map((col) => (
+            {footerColumns.map((col) => (
               <div key={col.title} className="flex flex-col items-start gap-1">
                 <h3 className="mb-2 font-display text-2xl text-white">{col.title}</h3>
                 {col.links.map((link) => (
@@ -129,7 +179,7 @@ export default function HomeFooter() {
 
         <div className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-white/25 pt-6 text-sm sm:flex-row">
           <p>
-            © {new Date().getFullYear()} {brand.name}. All rights reserved.
+            © {new Date().getFullYear()} {brandName}. All rights reserved.
           </p>
           <Link href="/privacy" className="transition hover:opacity-70">
             Privacy Policy

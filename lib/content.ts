@@ -13,25 +13,45 @@ export const social = {
   whatsapp: "https://wa.me/94716723036",
 };
 
+// Sister studio for photography that is not a wedding.
+export const shutterVibes = {
+  name: "Shutter Vibes",
+  href: "/shutter-vibes",
+};
+
+// Shutter Vibes branding, used only on the /shutter-vibes section of the site.
+export const shutterBrand = {
+  name: "Shutter Vibes",
+  logo: "/Creamy%20Vibes%20Shutter%20Logo.png",
+  logoWidth: 1941,
+  logoHeight: 810,
+  byline: "By Pamod Chithraka",
+  home: "/shutter-vibes",
+};
+
+export function isShutterVibesPath(pathname: string) {
+  return pathname === shutterVibes.href || pathname.startsWith(`${shutterVibes.href}/`);
+}
+
 export const heroSlides = [
   {
     image:
-      "https://images.unsplash.com/photo-1751247026229-518bfec9b5e6?w=2400&q=90",
+      "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=2400&q=90",
     place: "Sigiriya",
   },
   {
     image:
-      "https://images.unsplash.com/photo-1748491829292-859b8ba52481?w=2400&q=90",
+      "https://images.unsplash.com/photo-1529636798458-92182e662485?w=2400&q=90",
     place: "Galle",
   },
   {
     image:
-      "https://images.unsplash.com/photo-1763030597070-6ec70fdea04b?w=2400&q=90",
+      "https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=2400&q=90",
     place: "Ella",
   },
   {
     image:
-      "https://images.unsplash.com/photo-1580910531902-1112518b26ea?w=2400&q=90",
+      "https://images.unsplash.com/photo-1502635385003-ee1e6a1a742d?w=2400&q=90",
     place: "Mirissa",
   },
 ];
@@ -78,7 +98,7 @@ export const services = [
     title: "Pre-Wedding & Engagement Shoots",
     copy: "Romantic sessions at the island's most scenic spots — Galle's ramparts, Ella's tea hills, Sigiriya's plains — before the big day arrives.",
     image:
-      "https://images.unsplash.com/photo-1763030597070-6ec70fdea04b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=1200&q=80",
   },
   {
     title: "Heritage Ceremonies",
@@ -133,7 +153,7 @@ export const spotlight = [
     type: "Wedding Photography",
     location: "Mirissa",
     image:
-      "https://images.unsplash.com/photo-1716388343057-9199e096ffaf?w=1000&q=80",
+      "https://images.unsplash.com/photo-1532712938310-34cb3982ef74?w=1000&q=80",
   },
   {
     couple: "Helen & Dilrukshan",
@@ -433,7 +453,7 @@ export const testimonials = [
   {
     name: "Thamara Rajawardena",
     photo:
-      "https://images.unsplash.com/photo-1716388343057-9199e096ffaf?w=400&q=80",
+      "https://images.unsplash.com/photo-1532712938310-34cb3982ef74?w=400&q=80",
     quote:
       "The photographer you can trust. Efficient, friendly, and albums delivered on time — not years later.",
   },
@@ -442,7 +462,7 @@ export const testimonials = [
 // Fallback photos when page_blocks has no rows yet.
 export const homeImages = {
   introMedia:
-    "https://images.unsplash.com/photo-1748491829292-859b8ba52481?w=2400&q=85",
+    "https://images.unsplash.com/photo-1529636798458-92182e662485?w=2400&q=85",
   cta: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=2400&q=85",
   menuBackground:
     "https://images.unsplash.com/photo-1519741497674-611481863552?w=2000&q=75",
@@ -465,7 +485,7 @@ export const bookingSlides = [
   "https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=1200&q=80",
   "https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=1200&q=80",
   "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1200&q=80",
-  "https://images.unsplash.com/photo-1716388343057-9199e096ffaf?w=1200&q=80",
+  "https://images.unsplash.com/photo-1532712938310-34cb3982ef74?w=1200&q=80",
 ];
 
 export const categorySlides = [
@@ -479,7 +499,7 @@ export const categorySlides = [
     label: "Engagement",
     copy: "Romantic sessions at the island's most scenic spots, from Galle's ramparts to Ella's tea hills and Sigiriya's plains, before the big day arrives.",
     image:
-      "https://images.unsplash.com/photo-1763030597070-6ec70fdea04b?w=1400&q=80",
+      "https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=1400&q=80",
   },
   {
     label: "Casual Shoots",
@@ -530,3 +550,53 @@ export const faqs = [
     a: "As early as possible, especially for peak wedding season (Dec–Mar) and popular hill-country dates, to secure your day.",
   },
 ];
+
+// Shutter Vibes fallbacks (also the DB seed values). Used when the DB is empty or unreachable.
+function shutterPhoto(id: number, width: number) {
+  return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`;
+}
+
+// Same data and order as the shutterFrames seed rows in scripts/seed-content.js; keep both in sync.
+export const shutterFrames = [
+  { title: "Street portrait", category: "Portraits", image: shutterPhoto(1239291, 1200), featured: true },
+  { title: "Studio portrait", category: "Portraits", image: shutterPhoto(1689731, 1200), featured: true },
+  { title: "Personal portrait", category: "Portraits", image: shutterPhoto(2379004, 1200), featured: false },
+  { title: "Portrait session", category: "Portraits", image: shutterPhoto(774909, 1200), featured: false },
+  { title: "Live event", category: "Events", image: shutterPhoto(2608517, 1200), featured: true },
+  { title: "Editorial portrait", category: "Portraits", image: shutterPhoto(2709388, 1200), featured: true },
+  { title: "Brand headshot", category: "Brand", image: shutterPhoto(1181690, 1200), featured: false },
+  { title: "Brand story", category: "Brand", image: shutterPhoto(1181519, 1200), featured: false },
+  { title: "Team session", category: "Brand", image: shutterPhoto(3184291, 1200), featured: true },
+] as const;
+
+export const shutterServices = [
+  {
+    slug: "portraits",
+    label: "Portraits",
+    copy: "Individuals, families, and personal sessions. Natural light where it works, studio light where it does not.",
+    image_1: shutterPhoto(1239291, 1400),
+    image_2: shutterPhoto(2379004, 900),
+  },
+  {
+    slug: "events",
+    label: "Events",
+    copy: "Birthdays, graduations, launches, and gatherings. We shoot the day as it happens and never turn it into a wedding.",
+    image_1: shutterPhoto(2608517, 1400),
+    image_2: shutterPhoto(3184291, 900),
+  },
+  {
+    slug: "brand",
+    label: "Brand",
+    copy: "Headshots, team sessions, and pictures a business can use. Clear, current, and ready for a website or profile.",
+    image_1: shutterPhoto(1181690, 1400),
+    image_2: shutterPhoto(1181519, 900),
+  },
+] as const;
+
+export const shutterSettingsDefaults = {
+  shutter_hero_image: shutterPhoto(1689731, 2000),
+  shutter_closing_image: shutterPhoto(2379004, 2400),
+  shutter_phone: brand.phone,
+  shutter_email: brand.email,
+  shutter_address: brand.address,
+};

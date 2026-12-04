@@ -1,7 +1,7 @@
 import { z, ZodError } from "zod";
 import { imageUrlSchemaMessage, isAllowedImageUrl } from "@/lib/api";
 
-/** https URL on an allowed image host (Cloudinary / Unsplash). Matches VARCHAR(1024). */
+/** https URL on an allowed image host (Cloudinary / Unsplash / Pexels). Matches VARCHAR(1024). */
 export const imageUrlField = z
   .string()
   .trim()
@@ -89,6 +89,42 @@ export const photoUpdateSchema = z.object({
   category: photoCategorySchema.optional(),
   title: z.string().trim().max(255).nullable().optional(),
   alt_text: z.string().trim().max(512).nullable().optional(),
+});
+
+export const SHUTTER_CATEGORIES = ["Portraits", "Events", "Brand"] as const;
+
+export const shutterFrameSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  category: z.enum(SHUTTER_CATEGORIES),
+  image: imageUrlField,
+  featured: z.boolean(),
+  sort_order: sortOrderField,
+});
+
+export const shutterFrameUpdateSchema = shutterFrameSchema.partial();
+
+export const shutterServiceUpdateSchema = z.object({
+  copy: z.string().trim().min(1).max(500),
+  image_1: imageUrlField,
+  image_2: imageUrlField,
+});
+
+export const shutterSettingsSchema = z.object({
+  shutter_hero_image: imageUrlField.optional(),
+  shutter_closing_image: imageUrlField.optional(),
+  shutter_phone: z
+    .string()
+    .trim()
+    .max(64)
+    .refine((v) => v === "" || /^[0-9+()\-\s]{5,32}$/.test(v), "Enter a valid phone number.")
+    .optional(),
+  shutter_email: z
+    .string()
+    .trim()
+    .max(255)
+    .refine((v) => v === "" || z.string().email().safeParse(v).success, "Enter a valid email address.")
+    .optional(),
+  shutter_address: z.string().trim().max(255).optional(),
 });
 
 /**

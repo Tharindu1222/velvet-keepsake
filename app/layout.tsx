@@ -5,7 +5,7 @@ import PageTransition from "@/components/PageTransition";
 import ScrollSetup from "@/components/ScrollSetup";
 import HomeHeader from "@/components/home/HomeHeader";
 import HomeFooter from "@/components/home/HomeFooter";
-import { getSingletonBlock } from "@/lib/data";
+import { getShutterSettings, getSingletonBlock } from "@/lib/data";
 
 const display = Cormorant_Garamond({
   variable: "--font-display",
@@ -33,7 +33,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const menu = await getSingletonBlock("menu");
+  const [menu, shutter] = await Promise.all([getSingletonBlock("menu"), getShutterSettings()]);
 
   return (
     <html
@@ -47,7 +47,13 @@ export default async function RootLayout({
         <main className="flex-1">
           <PageTransition>{children}</PageTransition>
         </main>
-        <HomeFooter />
+        <HomeFooter
+          shutterContact={{
+            phone: shutter.shutter_phone,
+            email: shutter.shutter_email,
+            address: shutter.shutter_address,
+          }}
+        />
       </body>
     </html>
   );

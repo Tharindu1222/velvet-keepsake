@@ -126,3 +126,24 @@ CREATE TABLE IF NOT EXISTS page_blocks (
   UNIQUE KEY uq_page_blocks_slot (slot_key),
   INDEX idx_page_blocks_group (group_key, sort_order)
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS shutter_frames (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  category ENUM('Portraits', 'Events', 'Brand') NOT NULL,
+  image VARCHAR(1024) NOT NULL,
+  featured TINYINT(1) NOT NULL DEFAULT 0,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_shutter_frames_order (sort_order, id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS shutter_services (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(32) NOT NULL UNIQUE,
+  label VARCHAR(64) NOT NULL,
+  copy TEXT NOT NULL,
+  image_1 VARCHAR(1024) NOT NULL,
+  image_2 VARCHAR(1024) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB;

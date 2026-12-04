@@ -20,17 +20,30 @@ const schema = z.object({
   website: z.string().optional().nullable(),
 });
 
-export async function GET() {
+const SHUTTER_TAG_LIKE = "%[Package interest: Shutter Vibes ·%";
+
+export async function GET(request: Request) {
   const session = await getSession();
   if (!session) {
     return jsonError("Unauthorized", 401);
   }
 
   try {
+    const brandFilter = new URL(request.url).searchParams.get("brand");
+    if (brandFilter !== null && brandFilter !== "shutter" && brandFilter !== "velvet") {
+      return jsonError("Invalid brand filter. Use shutter or velvet.", 400);
+    }
+    const where =
+      brandFilter === "shutter"
+        ? "WHERE message LIKE :tag"
+        : brandFilter === "velvet"
+          ? "WHERE message NOT LIKE :tag"
+          : "";
     const pool = getPool();
     const [rows] = await pool.query(
       `SELECT id, name, email, wedding_date, message, created_at
-       FROM inquiries ORDER BY created_at DESC LIMIT 500`
+       FROM inquiries ${where} ORDER BY created_at DESC LIMIT 500`,
+      { tag: SHUTTER_TAG_LIKE }
     );
     return NextResponse.json(rows as Inquiry[]);
   } catch (err) {

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Wordmark from "@/components/home/Wordmark";
 import SocialLinks from "@/components/home/SocialLinks";
+import { brand, isShutterVibesPath, shutterBrand, shutterVibes } from "@/lib/content";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -26,6 +27,24 @@ const menuLeft = [
 const menuRight = [
   { href: "/contact", label: "Contact Us" },
   { href: "/packages", label: "Packages" },
+];
+
+// Shutter Vibes navigation, shown on /shutter-vibes and its sub-pages.
+const shutterNavLinks = [
+  { href: shutterBrand.home, label: "Home" },
+  { href: "/shutter-vibes/portfolio", label: "Portfolio" },
+  { href: "/shutter-vibes/contact", label: "Contact" },
+];
+
+const shutterMenuLeft = [
+  { href: shutterBrand.home, label: "Home" },
+  { href: `${shutterBrand.home}#services`, label: "Services" },
+  { href: "/shutter-vibes/portfolio", label: "Portfolio" },
+];
+
+const shutterMenuRight = [
+  { href: "/shutter-vibes/contact", label: "Contact Us" },
+  { href: "/shutter-vibes/contact", label: "Start an enquiry" },
 ];
 
 export default function HomeHeader({ menuBackground }: { menuBackground: string }) {
@@ -58,6 +77,13 @@ export default function HomeHeader({ menuBackground }: { menuBackground: string 
 
   if (pathname.startsWith("/admin")) return null;
 
+  const onShutter = isShutterVibesPath(pathname);
+  const headerLinks = onShutter ? shutterNavLinks : navLinks;
+  const menuColumns = onShutter ? [shutterMenuLeft, shutterMenuRight] : [menuLeft, menuRight];
+  const pill = onShutter
+    ? { href: "/", name: brand.name, current: false }
+    : { href: shutterVibes.href, name: shutterVibes.name, current: pathname === shutterVibes.href };
+
   return (
     <>
       <header
@@ -68,12 +94,24 @@ export default function HomeHeader({ menuBackground }: { menuBackground: string 
         }`}
       >
         <div className="mx-auto flex h-16 w-full max-w-[90rem] items-center justify-between px-6 lg:h-20 lg:px-12">
-          <Link href="/" aria-label="Velvet Keepsake, home" className="shrink-0">
-            <Wordmark size="header" />
-          </Link>
+          {onShutter ? (
+            <Link href={shutterBrand.home} aria-label="Shutter Vibes, home" className="min-w-0 shrink">
+              <Image
+                src={shutterBrand.logo}
+                alt="Shutter Vibes"
+                width={shutterBrand.logoWidth}
+                height={shutterBrand.logoHeight}
+                className="h-10 w-auto max-w-[34vw] object-contain object-left sm:h-12 lg:h-14"
+              />
+            </Link>
+          ) : (
+            <Link href="/" aria-label="Velvet Keepsake, home" className="min-w-0 shrink">
+              <Wordmark size="header" className="max-w-[34vw] object-contain object-left sm:max-w-none" />
+            </Link>
+          )}
 
           <nav aria-label="Primary" className="hidden h-full lg:flex">
-            {navLinks.map((link) => {
+            {headerLinks.map((link) => {
               const active = pathname === link.href;
               return (
                 <Link
@@ -94,7 +132,19 @@ export default function HomeHeader({ menuBackground }: { menuBackground: string 
             })}
           </nav>
 
-          <button
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <Link
+              href={pill.href}
+              aria-current={pill.current ? "page" : undefined}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F3F3] px-3 py-2 text-[11px] font-medium text-black transition hover:bg-white sm:gap-2 sm:px-4 sm:text-sm"
+            >
+              {pill.name}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5" aria-hidden>
+                <path d="M7 17 17 7" strokeLinecap="round" />
+                <path d="M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+            <button
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
@@ -120,6 +170,7 @@ export default function HomeHeader({ menuBackground }: { menuBackground: string 
               />
             </span>
           </button>
+          </div>
         </div>
       </header>
 
@@ -146,7 +197,7 @@ export default function HomeHeader({ menuBackground }: { menuBackground: string 
 
             <div className="relative mx-auto flex w-full max-w-[90rem] flex-1 flex-col justify-between px-6 pb-8 pt-28 lg:px-12">
               <div className="grid gap-10 md:grid-cols-2">
-                {[menuLeft, menuRight].map((column, c) => (
+                {menuColumns.map((column, c) => (
                   <ul key={c} className="flex flex-col gap-3">
                     {column.map((link, i) => (
                       <motion.li
