@@ -47,6 +47,10 @@ const IMAGE_HOSTS = new Set([
 ]);
 
 export function isAllowedImageUrl(url: string): boolean {
+  // Local files under /public (seed covers, packaged assets).
+  if (url.startsWith("/") && !url.startsWith("//") && url.length <= 1024) {
+    return !url.includes("\\") && !url.includes("..");
+  }
   try {
     const u = new URL(url);
     if (u.protocol !== "https:") return false;
@@ -57,5 +61,5 @@ export function isAllowedImageUrl(url: string): boolean {
 }
 
 export function imageUrlSchemaMessage() {
-  return "Image must be an https URL on res.cloudinary.com, images.unsplash.com or images.pexels.com";
+  return "Image must be a site path (/…) or an https URL on res.cloudinary.com, images.unsplash.com or images.pexels.com";
 }

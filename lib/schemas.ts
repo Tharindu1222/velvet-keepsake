@@ -1,7 +1,7 @@
 import { z, ZodError } from "zod";
 import { imageUrlSchemaMessage, isAllowedImageUrl } from "@/lib/api";
 
-/** https URL on an allowed image host (Cloudinary / Unsplash / Pexels). Matches VARCHAR(1024). */
+/** Site path under /public, or https URL on Cloudinary / Unsplash / Pexels. Matches VARCHAR(1024). */
 export const imageUrlField = z
   .string()
   .trim()

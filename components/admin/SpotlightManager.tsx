@@ -111,6 +111,8 @@ export default function SpotlightManager() {
           <h1 className="mt-2 font-display text-3xl font-light">Our Spotlight</h1>
           <p className="mt-2 text-sm text-[#8E8E93]">
             Manage the &ldquo;Exclusive pieces of work&rdquo; couple showcase.
+            Use Manage Photos on a shoot to build its Full gallery — visitors
+            open it from Portfolio or the home Spotlight cards.
           </p>
         </div>
         <div className="flex items-center gap-3">

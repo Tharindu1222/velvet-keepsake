@@ -47,7 +47,7 @@ export default function ShootPhotosManager({ spotlightId, coverImage }: Props) {
     setTimeout(() => setStatus(""), 2500);
   }
 
-  async function addImage(image: string) {
+  async function addImage(image: string): Promise<boolean> {
     try {
       const res = await fetch("/api/shoot-images", {
         method: "POST",
@@ -56,9 +56,14 @@ export default function ShootPhotosManager({ spotlightId, coverImage }: Props) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not add photo");
-      setImages((prev) => [...prev, { id: data.id, spotlight_id: spotlightId, image, sort_order: prev.length }]);
+      setImages((prev) => [
+        ...prev,
+        { id: data.id, spotlight_id: spotlightId, image, sort_order: prev.length },
+      ]);
+      return true;
     } catch (err) {
       flash(err instanceof Error ? err.message : "Could not add photo");
+      return false;
     }
   }
 
@@ -68,6 +73,7 @@ export default function ShootPhotosManager({ spotlightId, coverImage }: Props) {
     if (files.length === 0) return;
 
     setUploading(true);
+    let added = 0;
     try {
       for (const file of files) {
         const formData = new FormData();
@@ -75,9 +81,11 @@ export default function ShootPhotosManager({ spotlightId, coverImage }: Props) {
         const res = await fetch("/api/upload", { method: "POST", body: formData });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Upload failed");
-        await addImage(data.url);
+        if (await addImage(data.url)) added += 1;
       }
-      flash("Photo(s) added.");
+      if (added > 0) {
+        flash("Photo(s) added — visible on the public full gallery.");
+      }
     } catch (err) {
       flash(err instanceof Error ? err.message : "Upload failed");
     } finally {
@@ -87,9 +95,10 @@ export default function ShootPhotosManager({ spotlightId, coverImage }: Props) {
 
   async function addByUrl() {
     if (!urlInput.trim()) return;
-    await addImage(urlInput.trim());
+    const ok = await addImage(urlInput.trim());
+    if (!ok) return;
     setUrlInput("");
-    flash("Photo added.");
+    flash("Photo added — visible on the public full gallery.");
   }
 
   async function removeImage(id: number) {
@@ -106,10 +115,25 @@ export default function ShootPhotosManager({ spotlightId, coverImage }: Props) {
   return (
     <div className="border-t border-white/10 bg-[#0A0A0A] p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[10px] tracking-[0.2em] uppercase text-[#8E8E93]">
-          Shoot Photos ({images.length + 1} total incl. cover)
-        </p>
-        {status && <p className="text-xs text-[#E5A93C]">{status}</p>}
+        <div>
+          <p className="text-[10px] tracking-[0.2em] uppercase text-[#8E8E93]">
+            Shoot Photos ({images.length + 1} total incl. cover)
+          </p>
+          <p className="mt-1 text-xs text-[#8E8E93]">
+            Extra photos show on the public Full gallery for this shoot.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {status && <p className="text-xs text-[#E5A93C]">{status}</p>}
+          <a
+            href={`/portfolio/${spotlightId}`}
+            target="_blank"
+            rel="noreferrer"
+            className="border border-[#E5A93C]/60 px-3 py-1.5 text-[10px] tracking-[0.15em] uppercase text-[#E5A93C] transition hover:bg-[#E5A93C]/10"
+          >
+            Open full gallery ↗
+          </a>
+        </div>
       </div>
 
       {loadError && (

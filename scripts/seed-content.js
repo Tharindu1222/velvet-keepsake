@@ -172,6 +172,36 @@ async function main() {
     )
   );
 
+  // Extra frames for the first Waruni shoot — public Full gallery at /portfolio/{id}.
+  {
+    const [existingShoot] = await connection.query(
+      "SELECT COUNT(*) AS c FROM shoot_images"
+    );
+    if (existingShoot[0].c > 0) {
+      console.log(`- shoot_images: already has ${existingShoot[0].c} row(s), skipping`);
+    } else {
+      const [first] = await connection.query(
+        "SELECT id FROM spotlight WHERE couple = :couple ORDER BY id ASC LIMIT 1",
+        { couple: "Waruni & Asanka" }
+      );
+      if (first[0]) {
+        const gallery = [
+          "/spotlight/waruni-asanka-2.jpg",
+          "/spotlight/waruni-asanka-3.jpg",
+        ];
+        for (let i = 0; i < gallery.length; i++) {
+          await connection.query(
+            "INSERT INTO shoot_images (spotlight_id, image, sort_order) VALUES (:spotlight_id, :image, :sort_order)",
+            { spotlight_id: first[0].id, image: gallery[i], sort_order: i }
+          );
+        }
+        console.log(`✓ shoot_images: seeded ${gallery.length} row(s) for spotlight ${first[0].id}`);
+      } else {
+        console.log("- shoot_images: no Waruni spotlight found, skipping");
+      }
+    }
+  }
+
   await seedIfEmpty("page_blocks", pageBlocks, (row, i) =>
     connection.query(
       "INSERT INTO page_blocks (group_key, slot_key, eyebrow, title, body, image, sort_order) VALUES (:group_key, :slot_key, :eyebrow, :title, :body, :image, :sort_order)",

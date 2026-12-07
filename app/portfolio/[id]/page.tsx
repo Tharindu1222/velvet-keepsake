@@ -1,11 +1,8 @@
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { LuxuryFadeIn } from "@/components/LuxuryFadeIn";
-import SplitHeading from "@/components/SplitHeading";
-import HorizontalScrollGallery from "@/components/HorizontalScrollGallery";
+import ShootMagazineGallery from "@/components/ShootMagazineGallery";
 import PageHero from "@/components/home/PageHero";
 import AnimatedButton from "@/components/home/AnimatedButton";
-import { H2 } from "@/components/home/styles";
 import { getSpotlightById, getShootImages } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -39,44 +36,14 @@ export default async function ShootDetailPage({ params }: Props) {
       />
 
       <section className="pb-20 pt-10 lg:pb-28">
-        <div className="mx-auto w-full max-w-[90rem] px-6 lg:px-12">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SplitHeading as="h2" className={H2}>
-              Full gallery
-            </SplitHeading>
-            <p className="text-base leading-6 text-white/85">
-              {gallery.length} {gallery.length === 1 ? "photo" : "photos"}
-              {gallery.length > 1 ? " — scroll to explore" : ""}
-            </p>
-          </div>
-        </div>
-
         {gallery.length === 0 ? (
           <p className="mx-auto mt-10 w-full max-w-[90rem] px-6 text-base leading-6 text-white/85 lg:px-12">
             No photos in this shoot yet.
           </p>
         ) : (
-          <HorizontalScrollGallery
-            itemWidth="min(78vw, 480px)"
-            items={gallery.map((img, i) => (
-              <div
-                key={`${img}-${i}`}
-                className="group relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#141414]"
-              >
-                <Image
-                  src={img}
-                  alt={`${shoot.couple} — photo ${i + 1}`}
-                  fill
-                  sizes="(max-width: 768px) 80vw, 480px"
-                  className="scale-105 object-cover transition duration-700 ease-out group-hover:scale-110"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/20" />
-                <span className="absolute bottom-5 left-5 font-display text-3xl italic leading-none text-white/75">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-              </div>
-            ))}
-          />
+          <div className="mx-auto w-full max-w-[90rem]">
+            <ShootMagazineGallery images={gallery} couple={shoot.couple} />
+          </div>
         )}
 
         <div className="mx-auto w-full max-w-[90rem] px-6 lg:px-12">
