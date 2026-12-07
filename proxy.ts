@@ -3,11 +3,17 @@ import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
 const COOKIE_NAME = "vk_admin_session";
+const MIN_JWT_SECRET_LENGTH = 32;
 
 function getSecret() {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
     throw new Error("JWT_SECRET is not set");
+  }
+  if (secret.length < MIN_JWT_SECRET_LENGTH) {
+    throw new Error(
+      `JWT_SECRET must be at least ${MIN_JWT_SECRET_LENGTH} characters`
+    );
   }
   return new TextEncoder().encode(secret);
 }
@@ -20,8 +26,11 @@ export async function proxy(request: NextRequest) {
   }
 
   if (pathname.startsWith("/admin")) {
-    if (!process.env.JWT_SECRET) {
-      console.error("JWT_SECRET is not set — blocking admin access");
+    const secret = process.env.JWT_SECRET;
+    if (!secret || secret.length < MIN_JWT_SECRET_LENGTH) {
+      console.error(
+        "JWT_SECRET is missing or too short — blocking admin access"
+      );
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }
 

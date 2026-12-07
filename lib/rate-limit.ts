@@ -41,7 +41,22 @@ export function rateLimit(
   };
 }
 
+function trustProxyEnabled(): boolean {
+  const value = process.env.TRUST_PROXY?.trim().toLowerCase();
+  return value === "1" || value === "true" || value === "yes";
+}
+
+/**
+ * Client IP for rate limiting.
+ * Only reads X-Forwarded-For / X-Real-IP when TRUST_PROXY=true
+ * (set behind a reverse proxy that overwrites those headers).
+ * Otherwise returns "direct" so clients cannot rotate forged IPs.
+ */
 export function clientIp(request: Request): string {
+  if (!trustProxyEnabled()) {
+    return "direct";
+  }
+
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     return forwarded.split(",")[0]?.trim() || "unknown";

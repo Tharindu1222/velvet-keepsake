@@ -13,6 +13,7 @@ import { z } from "zod";
 const schema = z.object({
   email: z.string().email().max(255),
   password: z.string().min(8).max(200),
+  bootstrapToken: z.string().min(16).max(200).optional(),
 });
 
 export async function POST(request: Request) {
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { email, password } = schema.parse(body);
+    const { email, password, bootstrapToken } = schema.parse(body);
     const pool = getPool();
 
     const [rows] = await pool.query(
@@ -48,11 +49,17 @@ export async function POST(request: Request) {
       const adminCount = (countRows as { c: number }[])[0]?.c ?? 0;
       const envEmail = process.env.ADMIN_EMAIL;
       const envPassword = process.env.ADMIN_PASSWORD;
+      const envBootstrapToken = process.env.ADMIN_BOOTSTRAP_TOKEN;
 
+      // Bootstrap only when: no admins, one-time token set, credentials match.
+      // Unset ADMIN_EMAIL / ADMIN_PASSWORD / ADMIN_BOOTSTRAP_TOKEN after first login.
       const canBootstrap =
         adminCount === 0 &&
+        !!envBootstrapToken &&
         !!envEmail &&
         !!envPassword &&
+        !!bootstrapToken &&
+        bootstrapToken === envBootstrapToken &&
         email === envEmail &&
         password === envPassword;
 

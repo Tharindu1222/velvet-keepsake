@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const securityHeaders = [
+const baseSecurityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -10,9 +10,11 @@ const securityHeaders = [
   },
   {
     key: "Content-Security-Policy",
+    // Keep unsafe-inline for Next/GSAP. Drop unsafe-eval site-wide;
+    // Beyond (R3F) route gets a scoped exception below.
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://images.pexels.com",
@@ -23,6 +25,42 @@ const securityHeaders = [
     ].join("; "),
   },
 ];
+
+const beyondSecurityHeaders = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+  {
+    key: "Content-Security-Policy",
+    // R3F / Three shader paths may still require unsafe-eval on this page.
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://images.pexels.com",
+      "connect-src 'self' https://res.cloudinary.com",
+      "worker-src 'self' blob:",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join("; "),
+  },
+];
+
+const productionOnlyHeaders =
+  process.env.NODE_ENV === "production"
+    ? [
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=63072000; includeSubDomains; preload",
+        },
+      ]
+    : [];
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
@@ -55,8 +93,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/beyond",
+        headers: [...beyondSecurityHeaders, ...productionOnlyHeaders],
+      },
+      {
+        source: "/beyond/:path*",
+        headers: [...beyondSecurityHeaders, ...productionOnlyHeaders],
+      },
+      {
         source: "/:path*",
-        headers: securityHeaders,
+        headers: [...baseSecurityHeaders, ...productionOnlyHeaders],
       },
     ];
   },

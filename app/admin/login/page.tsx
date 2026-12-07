@@ -22,6 +22,9 @@ export default function AdminLoginPage() {
         body: JSON.stringify({
           email: form.get("email"),
           password: form.get("password"),
+          ...(String(form.get("bootstrapToken") || "").trim()
+            ? { bootstrapToken: String(form.get("bootstrapToken")).trim() }
+            : {}),
         }),
       });
       if (!res.ok) {
@@ -74,6 +77,18 @@ export default function AdminLoginPage() {
               type="password"
               required
               minLength={8}
+              className="w-full border-b border-white/15 bg-transparent py-3 text-[#F5F5F7] outline-none focus:border-[#E5A93C]"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-2 block text-[10px] tracking-[0.2em] uppercase text-[#8E8E93]">
+              Bootstrap token (first admin only)
+            </span>
+            <input
+              name="bootstrapToken"
+              type="password"
+              autoComplete="off"
+              minLength={16}
               className="w-full border-b border-white/15 bg-transparent py-3 text-[#F5F5F7] outline-none focus:border-[#E5A93C]"
             />
           </label>

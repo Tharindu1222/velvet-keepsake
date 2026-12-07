@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { uploadImageBuffer } from "@/lib/cloudinary";
 import { missingCloudinaryKeys } from "@/lib/env";
+import { detectImageMime } from "@/lib/image-magic";
 import { jsonError, handleRouteError } from "@/lib/api";
 
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -34,16 +35,22 @@ export async function POST(request: Request) {
       return jsonError("No file provided", 400);
     }
 
-    if (!ALLOWED_TYPES.has(file.type)) {
-      return jsonError("Only JPEG, PNG, WebP, or AVIF images are allowed", 400);
-    }
-
     if (file.size <= 0 || file.size > MAX_BYTES) {
       return jsonError("Image must be between 1 byte and 8MB", 400);
     }
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
+    const detected = detectImageMime(buffer);
+
+    if (!detected || !ALLOWED_TYPES.has(detected)) {
+      return jsonError("Only JPEG, PNG, WebP, or AVIF images are allowed", 400);
+    }
+
+    if (file.type && file.type !== detected && ALLOWED_TYPES.has(file.type)) {
+      return jsonError("File content does not match Content-Type", 400);
+    }
+
     const result = await uploadImageBuffer(buffer);
 
     return NextResponse.json({

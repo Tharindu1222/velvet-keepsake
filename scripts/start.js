@@ -41,6 +41,10 @@ function checkEnv() {
           : "No .env file found. Copy .env.example to .env and fill it in.")
     );
   }
+  const jwtSecret = process.env.JWT_SECRET || "";
+  if (jwtSecret.length < 32) {
+    fail("JWT_SECRET must be at least 32 characters. See .env.example.");
+  }
 }
 
 function waitForPort(host, port, timeoutMs) {
