@@ -4,6 +4,7 @@ import { FormEvent, Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowIcon } from "@/components/home/AnimatedButton";
+import { brand, social } from "@/lib/content";
 
 type Props = {
   title?: string;
@@ -57,10 +58,16 @@ function InquiryFormInner({
   const packageName = (defaultPackage ?? searchParams.get("package") ?? "")
     .trim()
     .slice(0, 255);
+  const shootName = (searchParams.get("shoot") ?? "").trim().slice(0, 255);
 
   const [status, setStatus] = useState<Status>("idle");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
+  const [retryAfterSec, setRetryAfterSec] = useState<number | null>(null);
+  const [sentContext, setSentContext] = useState<{
+    packageName: string;
+    shootName: string;
+  } | null>(null);
 
   function clearError(field: FieldName) {
     setFieldErrors((prev) => {
@@ -83,6 +90,7 @@ function InquiryFormInner({
     };
     const clientErrors = validate(values);
     setFormError("");
+    setRetryAfterSec(null);
     if (Object.keys(clientErrors).length > 0) {
       setFieldErrors(clientErrors);
       setStatus("idle");
@@ -94,6 +102,12 @@ function InquiryFormInner({
     setFieldErrors({});
     setStatus("loading");
 
+    const interest = packageName
+      ? packageName
+      : shootName
+        ? `Inspired by ${shootName}`
+        : "";
+
     try {
       const res = await fetch("/api/inquiries", {
         method: "POST",
@@ -104,17 +118,30 @@ function InquiryFormInner({
           wedding_date: form.get("wedding_date") || null,
           message: values.message.trim(),
           website: String(form.get("website") ?? ""),
-          ...(packageName ? { package_name: packageName } : {}),
+          ...(interest ? { package_name: interest } : {}),
         }),
       });
 
       if (res.ok) {
+        setSentContext({ packageName, shootName });
         setStatus("ok");
         formEl.reset();
         return;
       }
 
       const data = await res.json().catch(() => null);
+      if (res.status === 429) {
+        const retry =
+          typeof data?.retryAfterSec === "number" ? data.retryAfterSec : null;
+        setRetryAfterSec(retry);
+        setFormError(
+          retry
+            ? `Too many inquiries. Please try again in about ${Math.ceil(retry / 60)} minutes.`
+            : "Too many inquiries. Please try again later."
+        );
+        setStatus("error");
+        return;
+      }
       if (res.status === 422 && Array.isArray(data?.issues)) {
         const next: FieldErrors = {};
         for (const issue of data.issues as { path?: string; message?: string }[]) {
@@ -142,9 +169,65 @@ function InquiryFormInner({
 
   const labelClass = "mb-2 block text-base text-white/85";
   const inputClass = (field: FieldName) =>
-    `w-full rounded-lg border bg-white/[0.03] px-4 py-3 text-base text-white outline-none transition-colors duration-300 placeholder:text-white/40 focus:border-white/60 focus-visible:ring-2 focus-visible:ring-white/30 [color-scheme:dark] ${
+    `w-full rounded-lg border bg-white/[0.03] px-4 py-3 text-base text-white outline-none transition-colors duration-300 placeholder:text-white/55 focus:border-white/60 focus-visible:ring-2 focus-visible:ring-white/30 [color-scheme:dark] ${
       fieldErrors[field] ? "border-red-400" : "border-white/15"
     }`;
+
+  if (status === "ok") {
+    return (
+      <div className="space-y-6" role="status" aria-live="polite">
+        {title && <h2 className="font-display text-2xl text-white">{title}</h2>}
+        <div className="rounded-xl border border-white/40 bg-[#202622] px-6 py-8">
+          <p className="font-display text-3xl text-white">Inquiry received</p>
+          <p className="mt-3 text-base leading-7 text-white/85">
+            Thank you. We will reply shortly — usually within one business day.
+          </p>
+          {sentContext?.packageName && (
+            <p className="mt-4 text-base text-white/75">
+              Package: <span className="text-white">{sentContext.packageName}</span>
+            </p>
+          )}
+          {sentContext?.shootName && (
+            <p className="mt-2 text-base text-white/75">
+              Inspired by: <span className="text-white">{sentContext.shootName}</span>
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href={`tel:${brand.phone.replace(/\s/g, "")}`}
+            className="inline-flex items-center rounded-lg border border-white/20 px-5 py-3 text-base text-white transition hover:bg-[#202622] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Call {brand.phone}
+          </a>
+          <a
+            href={social.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center rounded-lg border border-white/20 px-5 py-3 text-base text-white transition hover:bg-[#202622] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            WhatsApp
+          </a>
+          <a
+            href="/portfolio"
+            className="inline-flex items-center rounded-lg border border-white/20 px-5 py-3 text-base text-white transition hover:bg-[#202622] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Browse portfolio
+          </a>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setStatus("idle");
+            setSentContext(null);
+          }}
+          className="text-base text-white/70 underline-offset-4 transition hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          Send another inquiry
+        </button>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-7">
@@ -157,10 +240,20 @@ function InquiryFormInner({
         </div>
       )}
 
+      {!packageName && shootName && (
+        <div className="rounded-xl border border-white/40 bg-[#202622] px-6 py-5">
+          <p className="font-display text-lg italic text-white/75">Inspired by</p>
+          <p className="mt-1 font-display text-3xl leading-tight text-white">{shootName}</p>
+        </div>
+      )}
+
       {FIELDS.map((field) => (
         <div key={field.name} className="group">
           <label htmlFor={`inquiry-${field.name}`} className={labelClass}>
             {field.label}
+            {field.name === "wedding_date" && (
+              <span className="ml-2 text-sm font-normal text-white/55">(optional)</span>
+            )}
           </label>
           <input
             id={`inquiry-${field.name}`}
@@ -170,11 +263,20 @@ function InquiryFormInner({
             required={field.name !== "wedding_date"}
             aria-invalid={fieldErrors[field.name] ? true : undefined}
             aria-describedby={
-              fieldErrors[field.name] ? `inquiry-${field.name}-error` : undefined
+              fieldErrors[field.name]
+                ? `inquiry-${field.name}-error`
+                : field.name === "wedding_date"
+                  ? "inquiry-wedding_date-hint"
+                  : undefined
             }
             onChange={() => clearError(field.name)}
             className={inputClass(field.name)}
           />
+          {field.name === "wedding_date" && !fieldErrors[field.name] && (
+            <p id="inquiry-wedding_date-hint" className="mt-2 text-sm text-white/55">
+              Approximate date is fine.
+            </p>
+          )}
           {fieldErrors[field.name] && (
             <p
               id={`inquiry-${field.name}-error`}
@@ -255,17 +357,6 @@ function InquiryFormInner({
         />
       </motion.button>
 
-      <div aria-live="polite" role="status">
-        {status === "ok" && (
-          <motion.p
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-base text-white/85"
-          >
-            Received — we will connect with you shortly.
-          </motion.p>
-        )}
-      </div>
       {status === "error" && formError && (
         <motion.p
           role="alert"
@@ -274,6 +365,7 @@ function InquiryFormInner({
           className="text-base text-red-400"
         >
           {formError}
+          {retryAfterSec != null && retryAfterSec > 0 ? "" : null}
         </motion.p>
       )}
     </form>
@@ -283,7 +375,11 @@ function InquiryFormInner({
 export default function InquiryForm(props: Props) {
   return (
     <Suspense
-      fallback={<div aria-hidden="true" className="min-h-[28rem]" />}
+      fallback={
+        <p className="min-h-[28rem] text-base text-white/70" role="status">
+          Loading inquiry form…
+        </p>
+      }
     >
       <InquiryFormInner {...props} />
     </Suspense>

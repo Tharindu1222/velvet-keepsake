@@ -32,7 +32,12 @@ export default function PackagesGrid({ packages }: Props) {
                   {pkg.badge}
                 </span>
               )}
-              <h2 className="pr-24 font-display text-3xl text-white">{pkg.name}</h2>
+              {featured && !pkg.badge && (
+                <span className="absolute right-6 top-6 rounded-full bg-black/40 px-3 py-1.5 text-[13px] text-white backdrop-blur-sm">
+                  Featured
+                </span>
+              )}
+              <h3 className="pr-24 font-display text-3xl text-white">{pkg.name}</h3>
               {pkg.subtitle && (
                 <p className="mt-1 font-display text-xl italic text-white/75">
                   {pkg.subtitle}

@@ -10,7 +10,7 @@ type Status = "idle" | "loading" | "ok" | "error";
 type Errors = Partial<Record<"name" | "email" | "shootType" | "message", string>>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const LABEL = "font-body text-[11px] uppercase tracking-[0.3em] text-white/55";
+const LABEL = "font-body text-[11px] uppercase tracking-[0.3em] text-white/70";
 
 /**
  * Shutter Vibes enquiry form. Stored through the existing inquiries API:
@@ -20,6 +20,7 @@ export default function ShutterInquiryForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
+  const [sentShoot, setSentShoot] = useState("");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -68,15 +69,26 @@ export default function ShutterInquiryForm() {
       });
 
       if (res.ok) {
+        setSentShoot(shootType);
         setStatus("ok");
         formEl.reset();
         return;
       }
 
       const data = await res.json().catch(() => null);
-      setFormError(
-        data && typeof data.error === "string" ? data.error : "Something went wrong. Please try again."
-      );
+      if (res.status === 429) {
+        const retry =
+          typeof data?.retryAfterSec === "number" ? data.retryAfterSec : null;
+        setFormError(
+          retry
+            ? `Too many enquiries. Please try again in about ${Math.ceil(retry / 60)} minutes.`
+            : "Too many enquiries. Please try again later."
+        );
+      } else {
+        setFormError(
+          data && typeof data.error === "string" ? data.error : "Something went wrong. Please try again."
+        );
+      }
       setStatus("error");
     } catch {
       setFormError("Network error. Please check your connection and try again.");
@@ -85,22 +97,76 @@ export default function ShutterInquiryForm() {
   }
 
   const fieldClass = (k: keyof Errors) =>
-    `w-full border-b bg-transparent py-3 text-lg text-white outline-none transition-colors duration-300 placeholder:text-white/35 focus:border-white ${
+    `w-full border-b bg-transparent py-3 text-lg text-white focus:border-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5EEDC]/40 placeholder:text-white/55 ${
       errors[k] ? "border-red-400" : "border-white/30"
     }`;
+
+  if (status === "ok") {
+    return (
+      <div className="space-y-6" role="status" aria-live="polite">
+        <p className="font-display text-3xl text-[#F5EEDC]">Enquiry received</p>
+        <p className="text-base leading-7 text-white/85">
+          Thank you{sentShoot ? ` for your ${sentShoot.toLowerCase()} enquiry` : ""}. We will be in touch shortly.
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <a
+            href="/shutter-vibes/portfolio"
+            className="border border-[#F5EEDC] px-6 py-3 text-sm uppercase tracking-[0.2em] text-[#F5EEDC] transition hover:bg-[#F5EEDC] hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EEDC]"
+          >
+            Browse portfolio
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              setStatus("idle");
+              setSentShoot("");
+            }}
+            className="text-sm uppercase tracking-[0.2em] text-white/70 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Send another enquiry
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-9">
       <div>
         <label htmlFor="sv-name" className={`${LABEL} block`}>Name</label>
-        <input id="sv-name" name="name" autoComplete="name" className={fieldClass("name")} />
-        {errors.name && <p role="alert" className="mt-2 text-sm text-red-400">{errors.name}</p>}
+        <input
+          id="sv-name"
+          name="name"
+          autoComplete="name"
+          aria-invalid={errors.name ? true : undefined}
+          aria-describedby={errors.name ? "sv-name-error" : undefined}
+          onChange={() => setErrors((prev) => ({ ...prev, name: undefined }))}
+          className={fieldClass("name")}
+        />
+        {errors.name && (
+          <p id="sv-name-error" role="alert" className="mt-2 text-sm text-red-400">
+            {errors.name}
+          </p>
+        )}
       </div>
 
       <div>
         <label htmlFor="sv-email" className={`${LABEL} block`}>Email</label>
-        <input id="sv-email" name="email" type="email" autoComplete="email" className={fieldClass("email")} />
-        {errors.email && <p role="alert" className="mt-2 text-sm text-red-400">{errors.email}</p>}
+        <input
+          id="sv-email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          aria-invalid={errors.email ? true : undefined}
+          aria-describedby={errors.email ? "sv-email-error" : undefined}
+          onChange={() => setErrors((prev) => ({ ...prev, email: undefined }))}
+          className={fieldClass("email")}
+        />
+        {errors.email && (
+          <p id="sv-email-error" role="alert" className="mt-2 text-sm text-red-400">
+            {errors.email}
+          </p>
+        )}
       </div>
 
       <div>
@@ -109,6 +175,9 @@ export default function ShutterInquiryForm() {
           id="sv-shoot"
           name="shootType"
           defaultValue=""
+          aria-invalid={errors.shootType ? true : undefined}
+          aria-describedby={errors.shootType ? "sv-shoot-error" : undefined}
+          onChange={() => setErrors((prev) => ({ ...prev, shootType: undefined }))}
           className={`${fieldClass("shootType")} appearance-none [color-scheme:dark]`}
         >
           <option value="" disabled>Choose one</option>
@@ -116,7 +185,11 @@ export default function ShutterInquiryForm() {
             <option key={t} value={t}>{t}</option>
           ))}
         </select>
-        {errors.shootType && <p role="alert" className="mt-2 text-sm text-red-400">{errors.shootType}</p>}
+        {errors.shootType && (
+          <p id="sv-shoot-error" role="alert" className="mt-2 text-sm text-red-400">
+            {errors.shootType}
+          </p>
+        )}
       </div>
 
       <div>
@@ -125,8 +198,12 @@ export default function ShutterInquiryForm() {
           id="sv-date"
           name="shootDate"
           type="date"
-          className="w-full border-b border-white/30 bg-transparent py-3 text-lg text-white outline-none transition-colors duration-300 focus:border-white [color-scheme:dark]"
+          aria-describedby="sv-date-hint"
+          className="w-full border-b border-white/30 bg-transparent py-3 text-lg text-white focus:border-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5EEDC]/40 [color-scheme:dark]"
         />
+        <p id="sv-date-hint" className="mt-2 text-sm text-white/55">
+          Approximate date is fine.
+        </p>
       </div>
 
       <div>
@@ -137,9 +214,16 @@ export default function ShutterInquiryForm() {
           rows={4}
           maxLength={2000}
           placeholder="What is the shoot, where is it, and anything we should know."
-          className={`${fieldClass("message")} resize-none placeholder:text-white/35`}
+          aria-invalid={errors.message ? true : undefined}
+          aria-describedby={errors.message ? "sv-message-error" : undefined}
+          onChange={() => setErrors((prev) => ({ ...prev, message: undefined }))}
+          className={`${fieldClass("message")} resize-none`}
         />
-        {errors.message && <p role="alert" className="mt-2 text-sm text-red-400">{errors.message}</p>}
+        {errors.message && (
+          <p id="sv-message-error" role="alert" className="mt-2 text-sm text-red-400">
+            {errors.message}
+          </p>
+        )}
       </div>
 
       {/* Honeypot: hidden from people, bots tend to fill it */}
@@ -151,17 +235,12 @@ export default function ShutterInquiryForm() {
       <button
         type="submit"
         disabled={status === "loading"}
-        className="group inline-flex items-center gap-3 border border-[#F5EEDC] px-7 py-4 font-body text-sm uppercase tracking-[0.2em] text-[#F5EEDC] transition duration-300 hover:bg-[#F5EEDC] hover:text-black disabled:opacity-50"
+        className="group inline-flex items-center gap-3 border border-[#F5EEDC] px-7 py-4 font-body text-sm uppercase tracking-[0.2em] text-[#F5EEDC] transition duration-300 hover:bg-[#F5EEDC] hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EEDC] disabled:opacity-50"
       >
         {status === "loading" ? "Sending…" : "Send enquiry"}
         <ArrowIcon className="h-4 w-4" />
       </button>
 
-      <div aria-live="polite" role="status">
-        {status === "ok" && (
-          <p className="text-base text-white/85">Received. We will be in touch shortly.</p>
-        )}
-      </div>
       {status === "error" && formError && (
         <p role="alert" className="text-base text-red-400">{formError}</p>
       )}

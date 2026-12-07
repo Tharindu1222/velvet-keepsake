@@ -4,6 +4,7 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { prefersReducedMotion } from "@/components/shutter/ShutterMotion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -21,7 +22,7 @@ export function LuxuryFadeIn({
   useGSAP(
     () => {
       const el = ref.current;
-      if (!el) return;
+      if (!el || prefersReducedMotion()) return;
 
       gsap.fromTo(
         el,

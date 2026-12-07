@@ -31,8 +31,7 @@ const shutterColumns = [
     title: "Useful Links",
     links: [
       { href: "/shutter-vibes/contact", label: "Contact" },
-      { href: "/shutter-vibes/contact", label: "Start an enquiry" },
-      { href: "/#faq", label: "FAQ" },
+      { href: "/", label: "Velvet Keepsake weddings" },
     ],
   },
 ];

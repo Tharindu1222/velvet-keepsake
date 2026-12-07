@@ -8,8 +8,6 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LuxuryFadeIn } from "@/components/LuxuryFadeIn";
 import SplitHeading from "@/components/SplitHeading";
-import CircleButton from "@/components/home/CircleButton";
-
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export type Testimonial = {
@@ -31,11 +29,35 @@ function QuoteIcon() {
 }
 
 function Card({ t, decorative = false }: { t: Testimonial; decorative?: boolean }) {
+  if (decorative) {
+    return (
+      <article
+        aria-hidden
+        className="group/card relative overflow-hidden rounded-2xl border border-[#202622] bg-[#202622] transition-transform duration-500 hover:-translate-y-3"
+      >
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-40 grayscale"
+          style={{ backgroundImage: `url(${t.photo})` }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
+        <div className="relative p-6">
+          <div className="flex items-start justify-between">
+            <QuoteIcon />
+            <div
+              className="h-16 w-16 shrink-0 rounded-full bg-cover bg-center grayscale"
+              style={{ backgroundImage: `url(${t.photo})` }}
+            />
+          </div>
+
+          <h3 className="mt-4 font-display text-xl text-white">{t.name}</h3>
+          <p className="mt-3 text-base leading-6 text-white line-clamp-6">{t.quote}</p>
+        </div>
+      </article>
+    );
+  }
+
   return (
-    <article
-      aria-hidden={decorative || undefined}
-      className="group/card relative overflow-hidden rounded-2xl border border-[#202622] bg-[#202622] transition-transform duration-500 hover:-translate-y-3"
-    >
+    <article className="group/card relative overflow-hidden rounded-2xl border border-[#202622] bg-[#202622] transition-transform duration-500 hover:-translate-y-3">
       <Image
         src={t.photo}
         alt=""
@@ -60,12 +82,6 @@ function Card({ t, decorative = false }: { t: Testimonial; decorative?: boolean 
 
         <h3 className="mt-4 font-display text-xl text-white">{t.name}</h3>
         <p className="mt-3 text-base leading-6 text-white line-clamp-6">{t.quote}</p>
-
-        <CircleButton
-          href="/reviews"
-          tabIndex={decorative ? -1 : undefined}
-          className="mt-6"
-        />
       </div>
     </article>
   );
@@ -98,12 +114,35 @@ export default function TestimonialsGrid({ items }: { items: Testimonial[] }) {
   const even = items.filter((_, i) => i % 2 === 1);
   const repeat = (list: Testimonial[]) => [...list, ...list, ...list];
 
+  if (items.length === 0) {
+    return (
+      <section className="bg-black px-6 py-24 lg:px-12">
+        <div className="mx-auto max-w-md">
+          <SplitHeading className="font-display text-5xl leading-tight text-white lg:text-6xl">
+            Wedding testimonials
+          </SplitHeading>
+          <LuxuryFadeIn delay={0.1}>
+            <p className="mt-6 text-base text-white/85">
+              Client stories will appear here soon. Tell us about your day in the meantime.
+            </p>
+            <Link
+              href="/contact"
+              className="mt-8 inline-flex items-center gap-3 rounded-lg border border-white/10 bg-black/75 px-6 py-3 text-base text-white backdrop-blur-md transition hover:bg-[#202622] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Inquire <span aria-hidden>→</span>
+            </Link>
+          </LuxuryFadeIn>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section ref={root} className="bg-black px-6 py-24 lg:px-12 lg:py-0">
       <div className="mx-auto grid max-w-[1440px] items-center gap-12 lg:min-h-screen lg:grid-cols-[0.43fr_0.57fr]">
         <div className="max-w-md">
           <SplitHeading className="font-display text-5xl leading-tight text-white lg:text-6xl">
-            Weddings testimonials
+            Wedding testimonials
           </SplitHeading>
           <LuxuryFadeIn delay={0.1}>
             <p className="mt-6 text-base text-white/85">
@@ -111,9 +150,9 @@ export default function TestimonialsGrid({ items }: { items: Testimonial[] }) {
             </p>
             <Link
               href="/reviews"
-              className="mt-8 inline-flex items-center gap-3 rounded-lg border border-white/10 bg-black/75 px-6 py-3 text-base text-white backdrop-blur-md transition hover:bg-[#202622]"
+              className="mt-8 inline-flex items-center gap-3 rounded-lg border border-white/10 bg-black/75 px-6 py-3 text-base text-white backdrop-blur-md transition hover:bg-[#202622] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              View More <span aria-hidden>→</span>
+              View all reviews <span aria-hidden>→</span>
             </Link>
           </LuxuryFadeIn>
         </div>

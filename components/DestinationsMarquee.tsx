@@ -114,9 +114,9 @@ export default function DestinationsMarquee() {
   const shuffled = [...destinations].reverse();
 
   return (
-    <div className="mt-16 flex flex-col gap-6" aria-label="Locations we photograph">
+    <section className="mt-16 flex flex-col gap-6" aria-label="Locations we photograph">
       <Row places={destinations} />
       <Row places={shuffled} reverse className="lg:hidden" />
-    </div>
+    </section>
   );
 }

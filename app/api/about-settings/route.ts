@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { handleRouteError, jsonError } from "@/lib/api";
 import { readSettings, upsertSettings } from "@/lib/crud";
 import { defaultAboutSettings } from "@/lib/data";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { imageUrlField, readJsonBody } from "@/lib/schemas";
 import { z } from "zod";
 
@@ -28,6 +29,7 @@ export async function PUT(request: Request) {
   try {
     const body = schema.parse(await readJsonBody(request));
     await upsertSettings(body);
+    revalidatePublicSite();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, "Could not save settings");

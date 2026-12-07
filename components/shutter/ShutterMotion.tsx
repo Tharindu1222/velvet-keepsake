@@ -28,6 +28,16 @@ export function ClipReveal({
       const el = ref.current;
       if (!el || prefersReducedMotion()) return;
 
+      let completed = false;
+      const open = () => {
+        if (completed) return;
+        completed = true;
+        gsap.set(el, { clipPath: "inset(0% 0% 0% 0%)" });
+      };
+
+      // Failsafe: if the reveal never finishes (or never starts), force open.
+      const failsafe = window.setTimeout(open, 2500);
+
       gsap.fromTo(
         el,
         { clipPath: "inset(100% 0% 0% 0%)" },
@@ -41,8 +51,16 @@ export function ClipReveal({
             start: "top 88%",
             toggleActions: "play none none none",
           },
+          onComplete: () => {
+            completed = true;
+            window.clearTimeout(failsafe);
+          },
         }
       );
+
+      return () => {
+        window.clearTimeout(failsafe);
+      };
     },
     { dependencies: [delay], scope: ref }
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import ShootPhotosManager from "@/components/admin/ShootPhotosManager";
@@ -20,8 +20,11 @@ export default function SpotlightManager() {
   const [status, setStatus] = useState("");
   const [managingPhotosId, setManagingPhotosId] = useState<number | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+
+  const load = useCallback(async (soft = false) => {
+    if (!soft && itemsRef.current.length === 0) setLoading(true);
     setLoadError("");
     try {
       const res = await fetch("/api/spotlight");
@@ -78,7 +81,7 @@ export default function SpotlightManager() {
       if (!res.ok) throw new Error(data.error || "Save failed");
       flash(editingId ? "Spotlight updated." : "Spotlight added — now add more photos below.");
       setShowForm(false);
-      await load();
+      await load(true);
       if (!editingId && data.id) {
         setManagingPhotosId(data.id);
       }

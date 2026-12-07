@@ -22,3 +22,12 @@ export function scrollToY(y: number, duration = 1.6) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
 }
+
+/** Jump scroll instantly — used on route changes so new pages open at the top. */
+export function scrollToTopImmediate() {
+  if (instance) {
+    instance.scrollTo(0, { immediate: true, force: true });
+    return;
+  }
+  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+}

@@ -190,7 +190,11 @@ export default function HeroManager() {
             counters are shown on the About page.
           </p>
         </div>
-        {status && <p className="text-sm text-[#E5A93C]">{status}</p>}
+        {status && (
+          <p role="status" className="text-sm text-[#E5A93C]">
+            {status}
+          </p>
+        )}
       </div>
 
       {/* Text settings */}
@@ -212,14 +216,16 @@ export default function HeroManager() {
             </label>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={saveSettings}
-          disabled={savingSettings}
-          className="mt-5 border border-[#E5A93C]/60 px-6 py-2.5 text-[10px] tracking-[0.2em] uppercase text-[#E5A93C] transition hover:bg-[#E5A93C]/10 disabled:opacity-50"
-        >
-          {savingSettings ? "Saving…" : "Save Tagline"}
-        </button>
+        <div className="sticky bottom-0 z-10 mt-8 border-t border-white/10 bg-[#0A0A0A]/95 py-3 backdrop-blur">
+          <button
+            type="button"
+            onClick={saveSettings}
+            disabled={savingSettings}
+            className="border border-[#E5A93C]/60 px-6 py-2.5 text-[10px] tracking-[0.2em] uppercase text-[#E5A93C] transition hover:bg-[#E5A93C]/10 disabled:opacity-50"
+          >
+            {savingSettings ? "Saving…" : "Save Tagline"}
+          </button>
+        </div>
       </section>
 
       {/* Slides */}

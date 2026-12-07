@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
-import { setLenis } from "@/lib/smooth-scroll";
+import { getLenis, setLenis, scrollToTopImmediate } from "@/lib/smooth-scroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,6 +20,16 @@ gsap.registerPlugin(ScrollTrigger);
 export default function ScrollSetup() {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin");
+
+  useEffect(() => {
+    if ("scrollRestoration" in history) {
+      const prev = history.scrollRestoration;
+      history.scrollRestoration = "manual";
+      return () => {
+        history.scrollRestoration = prev;
+      };
+    }
+  }, []);
 
   useEffect(() => {
     ScrollTrigger.config({ ignoreMobileResize: true });
@@ -41,6 +51,36 @@ export default function ScrollSetup() {
       setLenis(null);
     };
   }, [isAdmin]);
+
+  // Lenis keeps the previous page's scroll Y across App Router navigations.
+  // Reset before paint so each new page opens at the top (hash links still land on the target).
+  useLayoutEffect(() => {
+    if (isAdmin) return;
+
+    const hash = window.location.hash;
+    if (hash && hash.length > 1) {
+      const id = decodeURIComponent(hash.slice(1));
+      const scrollToHash = () => {
+        const target = document.getElementById(id);
+        if (!target) return false;
+        const lenis = getLenis();
+        if (lenis) lenis.scrollTo(target, { immediate: true, force: true });
+        else target.scrollIntoView({ behavior: "auto", block: "start" });
+        ScrollTrigger.refresh();
+        return true;
+      };
+      if (!scrollToHash()) {
+        // PageTransition can mount the target one frame later.
+        requestAnimationFrame(() => {
+          if (!scrollToHash()) setTimeout(scrollToHash, 560);
+        });
+      }
+      return;
+    }
+
+    scrollToTopImmediate();
+    ScrollTrigger.refresh();
+  }, [pathname, isAdmin]);
 
   return null;
 }

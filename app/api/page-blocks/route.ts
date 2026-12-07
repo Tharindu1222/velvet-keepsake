@@ -4,6 +4,7 @@ import { getPool, type PageBlock } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { handleRouteError, jsonError } from "@/lib/api";
 import { insertOrdered } from "@/lib/crud";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { pageBlockCreateSchema, readJsonBody } from "@/lib/schemas";
 
 const LIST_GROUPS = new Set(["category", "testimonial"]);
@@ -68,6 +69,7 @@ export async function POST(request: Request) {
       { column: "group_key", value: body.group_key }
     );
 
+    revalidatePublicSite();
     return NextResponse.json({ id }, { status: 201 });
   } catch (err) {
     return handleRouteError(err, "Could not save page block");

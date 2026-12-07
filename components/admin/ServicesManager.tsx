@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import type { ServiceRow } from "@/lib/db";
@@ -18,8 +18,11 @@ export default function ServicesManager() {
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const servicesRef = useRef(services);
+  servicesRef.current = services;
+
+  const load = useCallback(async (soft = false) => {
+    if (!soft && servicesRef.current.length === 0) setLoading(true);
     setLoadError("");
     try {
       const res = await fetch("/api/services");
@@ -76,7 +79,7 @@ export default function ServicesManager() {
       if (!res.ok) throw new Error(data.error || "Save failed");
       flash(editingId ? "Service updated." : "Service added.");
       setShowForm(false);
-      await load();
+      await load(true);
     } catch (err) {
       flash(err instanceof Error ? err.message : "Could not save service.");
     } finally {

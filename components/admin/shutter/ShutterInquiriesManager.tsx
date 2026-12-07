@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Inquiry } from "@/lib/db";
 import { apiJson, LoadError } from "@/components/admin/shutter/shared";
 
 const SHOOT_TAG = /\[Package interest:\s*Shutter Vibes\s*·\s*([^\]]*)\]/;
 const DATE_TAG = /\[Preferred date:\s*([^\]]*)\]/;
+const PAGE_SIZE = 20;
 
 function parseMessage(message: string) {
   const shoot = SHOOT_TAG.exec(message)?.[1].trim() || "";
@@ -24,6 +25,7 @@ export default function ShutterInquiriesManager() {
   const [loadError, setLoadError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [actionError, setActionError] = useState("");
+  const [page, setPage] = useState(0);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -35,6 +37,7 @@ export default function ShutterInquiriesManager() {
         "Could not load inquiries"
       );
       setInquiries(Array.isArray(data) ? data : []);
+      setPage(0);
     } catch (err) {
       setInquiries([]);
       setLoadError(err instanceof Error ? err.message : "Could not load inquiries.");
@@ -47,13 +50,24 @@ export default function ShutterInquiriesManager() {
     load();
   }, [load]);
 
+  const pageCount = Math.max(1, Math.ceil(inquiries.length / PAGE_SIZE));
+  const visible = useMemo(
+    () => inquiries.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE),
+    [inquiries, page]
+  );
+
   async function remove(id: number) {
     if (!confirm("Delete this inquiry?")) return;
     setDeletingId(id);
     setActionError("");
     try {
       await apiJson(`/api/inquiries/${id}`, { method: "DELETE" }, "Could not delete inquiry");
-      setInquiries((prev) => prev.filter((i) => i.id !== id));
+      setInquiries((prev) => {
+        const next = prev.filter((i) => i.id !== id);
+        const nextPages = Math.max(1, Math.ceil(next.length / PAGE_SIZE));
+        setPage((p) => Math.min(p, nextPages - 1));
+        return next;
+      });
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Could not delete inquiry.");
     } finally {
@@ -80,7 +94,11 @@ export default function ShutterInquiriesManager() {
         <p className="text-sm text-[#8E8E93]">No inquiries yet.</p>
       ) : (
         <div className="space-y-4">
-          {inquiries.map((inq) => {
+          <p className="text-xs text-[#8E8E93]">
+            Showing {page * PAGE_SIZE + 1}–
+            {Math.min((page + 1) * PAGE_SIZE, inquiries.length)} of {inquiries.length}
+          </p>
+          {visible.map((inq) => {
             const { shoot, date, body } = parseMessage(inq.message);
             return (
               <article key={inq.id} className="border border-white/10 bg-[#141414] p-5">
@@ -112,7 +130,7 @@ export default function ShutterInquiriesManager() {
                     type="button"
                     onClick={() => remove(inq.id)}
                     disabled={deletingId === inq.id}
-                    className="border border-white/15 px-4 py-1.5 text-[10px] tracking-[0.2em] uppercase text-[#8E8E93] transition hover:border-red-400 hover:text-red-400 disabled:opacity-50"
+                    className="min-h-10 border border-white/15 px-4 py-2 text-[10px] tracking-[0.2em] uppercase text-[#8E8E93] transition hover:border-red-400 hover:text-red-400 disabled:opacity-50"
                   >
                     {deletingId === inq.id ? "Deleting…" : "Delete"}
                   </button>
@@ -120,6 +138,30 @@ export default function ShutterInquiriesManager() {
               </article>
             );
           })}
+
+          {pageCount > 1 && (
+            <div className="sticky bottom-0 z-20 flex items-center justify-between gap-3 border border-white/10 bg-[#0A0A0A]/95 px-4 py-3 backdrop-blur-md">
+              <button
+                type="button"
+                disabled={page === 0}
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                className="min-h-10 border border-white/15 px-4 py-2 text-[10px] tracking-[0.2em] uppercase text-[#8E8E93] transition hover:text-white disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <p className="text-xs text-[#8E8E93]">
+                Page {page + 1} / {pageCount}
+              </p>
+              <button
+                type="button"
+                disabled={page >= pageCount - 1}
+                onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+                className="min-h-10 border border-white/15 px-4 py-2 text-[10px] tracking-[0.2em] uppercase text-[#8E8E93] transition hover:text-white disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

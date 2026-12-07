@@ -18,6 +18,20 @@ export type CategorySlide = {
   image: string;
 };
 
+const PACKAGE_CATEGORY_BY_LABEL: Record<string, string> = {
+  Weddings: "Wedding",
+  Wedding: "Wedding",
+  Engagement: "Engagement",
+  "Casual Shoots": "Pre-Shoot",
+  "Pre-Shoot": "Pre-Shoot",
+  "Special Offer": "Special Offer",
+};
+
+function packagesHrefForLabel(label: string) {
+  const category = PACKAGE_CATEGORY_BY_LABEL[label] ?? label;
+  return `/packages?category=${encodeURIComponent(category)}`;
+}
+
 export default function CategorySlides({ slides }: { slides: CategorySlide[] }) {
   const [active, setActive] = useState(0);
   const blocks = useRef<(HTMLDivElement | null)[]>([]);
@@ -140,10 +154,10 @@ export default function CategorySlides({ slides }: { slides: CategorySlide[] }) 
 
               <LuxuryFadeIn delay={0.2}>
                 <Link
-                  href="/portfolio"
-                  className="mt-8 inline-flex items-center gap-3 rounded-lg border border-white/10 bg-black/75 px-6 py-3 text-base text-white backdrop-blur-md transition hover:bg-[#202622]"
+                  href={packagesHrefForLabel(slide.label)}
+                  className="mt-8 inline-flex items-center gap-3 rounded-lg border border-white/10 bg-black/75 px-6 py-3 text-base text-white backdrop-blur-md transition hover:bg-[#202622] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  Read More <span aria-hidden>→</span>
+                  View packages <span aria-hidden>→</span>
                 </Link>
               </LuxuryFadeIn>
             </div>

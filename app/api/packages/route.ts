@@ -3,6 +3,7 @@ import { getPool, type PackageRow } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { handleRouteError, jsonError } from "@/lib/api";
 import { insertOrdered } from "@/lib/crud";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { readJsonBody, sortOrderField } from "@/lib/schemas";
 import { z } from "zod";
 
@@ -39,6 +40,7 @@ export async function POST(request: Request) {
     const { sort_order, ...rest } = body;
     const fields = { ...rest, is_featured: body.is_featured ? 1 : 0 };
     const id = await insertOrdered("packages", fields, sort_order);
+    revalidatePublicSite();
     return NextResponse.json(
       { id, ...body, is_featured: fields.is_featured },
       { status: 201 }

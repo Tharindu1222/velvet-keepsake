@@ -28,7 +28,7 @@ export default function HorizontalScrollGallery({
 
     const mm = gsap.matchMedia();
 
-    mm.add("(min-width: 768px)", () => {
+    mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       const distance = track.scrollWidth - section.clientWidth;
       if (distance <= 0) return;
 

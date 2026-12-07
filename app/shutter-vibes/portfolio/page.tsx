@@ -3,7 +3,7 @@ import ShutterPortfolio, { type ShutterFrame } from "@/components/shutter/Shutte
 import { shutterBrand } from "@/lib/content";
 import { getShutterFrames } from "@/lib/data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = {
   title: { absolute: "Shutter Vibes Portfolio" },

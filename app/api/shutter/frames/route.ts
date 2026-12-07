@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { handleRouteError, jsonError } from "@/lib/api";
 import { insertOrdered } from "@/lib/crud";
 import { getShutterFrames } from "@/lib/data";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { readJsonBody, shutterFrameSchema } from "@/lib/schemas";
 
 export async function GET() {
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
       },
       body.sort_order
     );
+    revalidatePublicSite();
     return NextResponse.json({ id }, { status: 201 });
   } catch (err) {
     return handleRouteError(err, "Could not save frame");

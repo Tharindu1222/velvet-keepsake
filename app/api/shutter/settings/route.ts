@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { handleRouteError, jsonError } from "@/lib/api";
 import { upsertSettings } from "@/lib/crud";
 import { getShutterSettings } from "@/lib/data";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { readJsonBody, shutterSettingsSchema } from "@/lib/schemas";
 
 export async function GET() {
@@ -20,6 +21,7 @@ export async function PUT(request: Request) {
   try {
     const body = shutterSettingsSchema.parse(await readJsonBody(request));
     await upsertSettings(body);
+    revalidatePublicSite();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, "Could not save Shutter settings");

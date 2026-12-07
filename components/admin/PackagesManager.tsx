@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { PackageRow } from "@/lib/db";
 
@@ -42,8 +42,12 @@ export default function PackagesManager() {
   const [status, setStatus] = useState("");
   const [addingCategory, setAddingCategory] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const packagesRef = useRef(packages);
+  packagesRef.current = packages;
+
+  const load = useCallback(async (soft = false) => {
+    // Soft: skip spinner when caller asks or list already has items
+    if (!soft && packagesRef.current.length === 0) setLoading(true);
     setLoadError("");
     try {
       const res = await fetch("/api/packages");
@@ -124,7 +128,7 @@ export default function PackagesManager() {
       if (!res.ok) throw new Error(data.error || "Save failed");
       flash(editingId ? "Package updated." : "Package added.");
       setShowForm(false);
-      await load();
+      await load(true);
     } catch (err) {
       flash(err instanceof Error ? err.message : "Could not save package.");
     } finally {
@@ -166,7 +170,7 @@ export default function PackagesManager() {
           </p>
           <h1 className="mt-2 font-display text-3xl font-light">Packages</h1>
           <p className="mt-2 text-sm text-[#8E8E93]">
-            Manage pricing packages shown on the homepage and the Investment
+            Manage pricing packages shown on the homepage and the Packages
             page. Toggle &ldquo;Featured&rdquo; to display a package on the
             homepage.
           </p>

@@ -6,7 +6,7 @@ import AnimatedButton from "@/components/home/AnimatedButton";
 import { H2, TEXT } from "@/components/home/styles";
 import { getServicesData, getHeroStats, getAboutSettings } from "@/lib/data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = {
   title: "About Us",
@@ -115,41 +115,54 @@ export default async function AboutPage() {
           <div>
             <SplitHeading className={H2}>What we offer</SplitHeading>
 
-            <ol className="mt-10 space-y-4">
-              {services.map((s, i) => (
-                <li key={s.id}>
-                  <LuxuryFadeIn delay={i * 0.05}>
-                    <article className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition-colors duration-500 hover:bg-[#202622]">
-                      {s.image && (
-                        <div className="relative aspect-[16/9] overflow-hidden">
-                          <Image
-                            src={s.image}
-                            alt={s.title}
-                            fill
-                            sizes="(max-width: 1024px) 100vw, 45vw"
-                            className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                        </div>
-                      )}
-                      <div className="p-8">
-                        <p className="font-display text-lg italic text-white/60">
-                          {String(i + 1).padStart(2, "0")}
-                        </p>
-                        <h2 className="mt-2 font-display text-3xl leading-tight text-white">
-                          {s.title}
-                        </h2>
-                        <p className={`${TEXT} mt-4 text-white/85`}>{s.copy}</p>
-                      </div>
-                    </article>
-                  </LuxuryFadeIn>
-                </li>
-              ))}
-            </ol>
+            {services.length === 0 ? (
+              <div className="mt-10 max-w-xl">
+                <p className={`${TEXT} text-white/85`}>
+                  Our service list is being updated. Reach out and we will walk you through what we can cover for your day.
+                </p>
+                <div className="mt-10">
+                  <AnimatedButton href="/contact">Inquire</AnimatedButton>
+                </div>
+              </div>
+            ) : (
+              <>
+                <ol className="mt-10 space-y-4">
+                  {services.map((s, i) => (
+                    <li key={s.id}>
+                      <LuxuryFadeIn delay={i * 0.05}>
+                        <article className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition-colors duration-500 hover:bg-[#202622]">
+                          {s.image && (
+                            <div className="relative aspect-[16/9] overflow-hidden">
+                              <Image
+                                src={s.image}
+                                alt={s.title}
+                                fill
+                                sizes="(max-width: 1024px) 100vw, 45vw"
+                                className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                            </div>
+                          )}
+                          <div className="p-8">
+                            <p className="font-display text-lg italic text-white/60">
+                              {String(i + 1).padStart(2, "0")}
+                            </p>
+                            <h2 className="mt-2 font-display text-3xl leading-tight text-white">
+                              {s.title}
+                            </h2>
+                            <p className={`${TEXT} mt-4 text-white/85`}>{s.copy}</p>
+                          </div>
+                        </article>
+                      </LuxuryFadeIn>
+                    </li>
+                  ))}
+                </ol>
 
-            <div className="mt-10">
-              <AnimatedButton href="/contact">Reserve Now</AnimatedButton>
-            </div>
+                <div className="mt-10">
+                  <AnimatedButton href="/contact">Inquire</AnimatedButton>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </section>

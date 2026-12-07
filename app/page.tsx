@@ -5,19 +5,21 @@ import TestimonialsGrid from "@/components/TestimonialsGrid";
 import IntroSection from "@/components/home/IntroSection";
 import HomeFaq from "@/components/home/HomeFaq";
 import CtaSection from "@/components/home/CtaSection";
-import { getHeroSettings, getHeroSlides, getPageBlocks, getSingletonBlock, getSpotlightData } from "@/lib/data";
+import { getHeroSettings, getHeroSlides, getPageBlocksMany, getSpotlightData } from "@/lib/data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function HomePage() {
-  const [heroSlides, heroSettings, spotlight, categories, quotes, cta] = await Promise.all([
+  const [heroSlides, heroSettings, spotlight, blocks] = await Promise.all([
     getHeroSlides(),
     getHeroSettings(),
-    getSpotlightData(),
-    getPageBlocks("category"),
-    getPageBlocks("testimonial"),
-    getSingletonBlock("cta"),
+    getSpotlightData(6),
+    getPageBlocksMany(["category", "testimonial", "cta"]),
   ]);
+
+  const categories = blocks.category;
+  const quotes = blocks.testimonial;
+  const cta = blocks.cta[0];
 
   return (
     <div className="wl-home relative bg-black text-white">
@@ -42,7 +44,7 @@ export default async function HomePage() {
             quote: b.body,
           }))}
         />
-        <CtaSection title={cta.title} copy={cta.body} image={cta.image} />
+        {cta && <CtaSection title={cta.title} copy={cta.body} image={cta.image} />}
         <HomeFaq />
       </div>
     </div>

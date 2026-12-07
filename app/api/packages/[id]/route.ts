@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { handleRouteError, jsonError, parsePositiveIntId } from "@/lib/api";
 import { deleteById, updateById } from "@/lib/crud";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { readJsonBody, sortOrderField } from "@/lib/schemas";
 import { z } from "zod";
 
@@ -34,6 +35,7 @@ export async function PUT(request: Request, { params }: Params) {
         body.is_featured === undefined ? undefined : body.is_featured ? 1 : 0,
     });
     if (affected === 0) return jsonError("Not found", 404);
+    revalidatePublicSite();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, "Could not update package");
@@ -50,6 +52,7 @@ export async function DELETE(_request: Request, { params }: Params) {
   try {
     const affected = await deleteById("packages", id);
     if (affected === 0) return jsonError("Not found", 404);
+    revalidatePublicSite();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, "Could not delete package");

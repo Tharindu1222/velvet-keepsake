@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import type { PageBlock, PageBlockGroup } from "@/lib/db";
@@ -97,8 +97,11 @@ export default function SiteImagesManager() {
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const blocksRef = useRef(blocks);
+  blocksRef.current = blocks;
+
+  const load = useCallback(async (soft = false) => {
+    if (!soft && blocksRef.current.length === 0) setLoading(true);
     setLoadError("");
     try {
       const res = await fetch("/api/page-blocks");
@@ -177,7 +180,7 @@ export default function SiteImagesManager() {
       }
       flash(editingId ? "Saved." : "Added.");
       setShowForm(false);
-      await load();
+      await load(true);
     } catch (err) {
       flash(err instanceof Error ? err.message : "Could not save.");
     } finally {

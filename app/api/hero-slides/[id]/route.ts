@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { handleRouteError, jsonError, parsePositiveIntId } from "@/lib/api";
 import { deleteById, updateById } from "@/lib/crud";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { imageUrlField, readJsonBody, sortOrderField } from "@/lib/schemas";
 import { z } from "zod";
 
@@ -24,6 +25,7 @@ export async function PUT(request: Request, { params }: Params) {
     const body = schema.parse(await readJsonBody(request));
     const affected = await updateById("hero_slides", id, body);
     if (affected === 0) return jsonError("Not found", 404);
+    revalidatePublicSite();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, "Could not update hero slide");
@@ -40,6 +42,7 @@ export async function DELETE(_request: Request, { params }: Params) {
   try {
     const affected = await deleteById("hero_slides", id);
     if (affected === 0) return jsonError("Not found", 404);
+    revalidatePublicSite();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, "Could not delete hero slide");

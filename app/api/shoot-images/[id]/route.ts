@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { handleRouteError, jsonError, parsePositiveIntId } from "@/lib/api";
 import { deleteById } from "@/lib/crud";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -15,6 +16,7 @@ export async function DELETE(_request: Request, { params }: Params) {
   try {
     const affected = await deleteById("shoot_images", id);
     if (affected === 0) return jsonError("Not found", 404);
+    revalidatePublicSite();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, "Could not delete shoot image");

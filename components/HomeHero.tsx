@@ -112,7 +112,7 @@ export default function HomeHero({ slides, tagline }: Props) {
           </p>
         )}
         <div data-hero-in className="mt-10">
-          <AnimatedButton href="/contact">Reserve Now</AnimatedButton>
+          <AnimatedButton href="/contact">Inquire</AnimatedButton>
         </div>
       </div>
 

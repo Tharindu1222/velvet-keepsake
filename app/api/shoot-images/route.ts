@@ -3,6 +3,7 @@ import { getPool, type ShootImage } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { handleRouteError, jsonError, parsePositiveIntId } from "@/lib/api";
 import { insertOrdered } from "@/lib/crud";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { imageUrlField, readJsonBody, sortOrderField } from "@/lib/schemas";
 import { z } from "zod";
 
@@ -42,6 +43,7 @@ export async function POST(request: Request) {
       column: "spotlight_id",
       value: body.spotlight_id,
     });
+    revalidatePublicSite();
     return NextResponse.json({ id, ...body }, { status: 201 });
   } catch (err) {
     const code =

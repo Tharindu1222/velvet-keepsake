@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { handleRouteError, jsonError, parsePositiveIntId } from "@/lib/api";
 import { deleteById, updateById } from "@/lib/crud";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { readJsonBody, sortOrderField } from "@/lib/schemas";
 import { z } from "zod";
 
@@ -25,6 +26,7 @@ export async function PUT(request: Request, { params }: Params) {
     const body = schema.parse(await readJsonBody(request));
     const affected = await updateById("hero_stats", id, body);
     if (affected === 0) return jsonError("Not found", 404);
+    revalidatePublicSite();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, "Could not update hero stat");
@@ -41,6 +43,7 @@ export async function DELETE(_request: Request, { params }: Params) {
   try {
     const affected = await deleteById("hero_stats", id);
     if (affected === 0) return jsonError("Not found", 404);
+    revalidatePublicSite();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, "Could not delete hero stat");

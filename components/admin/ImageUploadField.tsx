@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, ClipboardEvent, useState } from "react";
+import { ChangeEvent, ClipboardEvent, useId, useState } from "react";
 
 const ALLOWED_IMAGE_HOSTS = new Set([
   "res.cloudinary.com",
@@ -26,6 +26,8 @@ type Props = {
 };
 
 export default function ImageUploadField({ label = "Image", value, onChange }: Props) {
+  const fileInputId = useId();
+  const errorId = useId();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
@@ -67,7 +69,7 @@ export default function ImageUploadField({ label = "Image", value, onChange }: P
   }
 
   return (
-    <label className="block">
+    <div className="block">
       <span className="mb-2 block text-[10px] tracking-[0.2em] uppercase text-[#8E8E93]">
         {label}
       </span>
@@ -81,31 +83,36 @@ export default function ImageUploadField({ label = "Image", value, onChange }: P
           onPaste={onPaste}
           onBlur={onBlur}
           aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
           placeholder="https://res.cloudinary.com/... or upload a file"
           className="w-full border border-white/10 bg-[#141414] px-4 py-3 text-sm outline-none focus:border-[#E5A93C]"
         />
-        <label className="flex shrink-0 cursor-pointer items-center border border-white/15 px-4 text-[10px] tracking-[0.15em] uppercase text-[#8E8E93] transition hover:border-[#E5A93C] hover:text-[#E5A93C]">
+        <label
+          htmlFor={fileInputId}
+          className="flex shrink-0 cursor-pointer items-center border border-white/15 px-4 text-[10px] tracking-[0.15em] uppercase text-[#8E8E93] transition hover:border-[#E5A93C] hover:text-[#E5A93C]"
+        >
           {uploading ? "…" : "Upload"}
-          <input
-            type="file"
-            accept="image/*"
-            onChange={onFileChange}
-            className="hidden"
-            disabled={uploading}
-          />
         </label>
+        <input
+          id={fileInputId}
+          type="file"
+          accept="image/*"
+          onChange={onFileChange}
+          className="sr-only"
+          disabled={uploading}
+        />
       </div>
       {error && (
-        <span role="alert" className="mt-1 block text-xs text-red-400">
+        <span id={errorId} role="alert" className="mt-1 block text-xs text-red-400">
           {error}
         </span>
       )}
       {value && isAllowedImageUrl(value) && (
         <div className="mt-3 h-28 w-full max-w-xs overflow-hidden border border-white/10 bg-[#141414]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="Preview" className="h-full w-full object-cover" />
+          <img src={value} alt="" className="h-full w-full object-cover" />
         </div>
       )}
-    </label>
+    </div>
   );
 }

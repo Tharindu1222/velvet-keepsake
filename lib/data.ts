@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { getPool } from "@/lib/db";
 import type {
   HeroSlide,
@@ -28,6 +30,8 @@ import {
   shutterSettingsDefaults,
 } from "@/lib/content";
 
+const PUBLIC_CACHE = { tags: ["public-content"] as string[], revalidate: 60 };
+
 // hero_kicker is shown as the tagline under the logo on the home hero.
 export const defaultHeroSettings: Record<string, string> = {
   hero_kicker: "Your wedding story, framed beautifully across Sri Lanka.",
@@ -39,21 +43,27 @@ export const defaultAboutSettings: Record<string, string> = {
     "https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1800&q=80",
 };
 
-export async function getHeroSlides(): Promise<HeroSlide[]> {
-  try {
-    const pool = getPool();
-    const [rows] = await pool.query(
-      "SELECT id, image, place, sort_order FROM hero_slides ORDER BY sort_order ASC, id ASC"
-    );
-    const list = rows as HeroSlide[];
-    if (list.length > 0) return list;
-  } catch {
-    // fall through to static fallback
-  }
-  return staticHeroSlides.map((s, i) => ({ id: -1 - i, image: s.image, place: s.place, sort_order: i }));
-}
+const fetchHeroSlides = unstable_cache(
+  async (): Promise<HeroSlide[]> => {
+    try {
+      const pool = getPool();
+      const [rows] = await pool.query(
+        "SELECT id, image, place, sort_order FROM hero_slides ORDER BY sort_order ASC, id ASC"
+      );
+      const list = rows as HeroSlide[];
+      if (list.length > 0) return list;
+    } catch {
+      // fall through to static fallback
+    }
+    return staticHeroSlides.map((s, i) => ({ id: -1 - i, image: s.image, place: s.place, sort_order: i }));
+  },
+  ["hero-slides"],
+  PUBLIC_CACHE
+);
 
-export async function getHeroStats(): Promise<HeroStat[]> {
+export const getHeroSlides = cache(async (): Promise<HeroSlide[]> => fetchHeroSlides());
+
+export const getHeroStats = cache(async (): Promise<HeroStat[]> => {
   try {
     const pool = getPool();
     const [rows] = await pool.query(
@@ -65,73 +75,97 @@ export async function getHeroStats(): Promise<HeroStat[]> {
     // fall through to static fallback
   }
   return staticHeroStats.map((s, i) => ({ id: -1 - i, value: s.value, suffix: s.suffix, label: s.label, sort_order: i }));
-}
+});
 
-export async function getHeroSettings(): Promise<Record<string, string>> {
-  try {
-    const pool = getPool();
-    const [rows] = await pool.query("SELECT setting_key, setting_value FROM site_settings");
-    const list = rows as { setting_key: string; setting_value: string }[];
-    if (list.length > 0) {
-      const map = { ...defaultHeroSettings };
-      for (const row of list) {
-        if (row.setting_key in defaultHeroSettings) map[row.setting_key] = row.setting_value;
-      }
-      return map;
-    }
-  } catch {
-    // fall through to static fallback
-  }
-  return defaultHeroSettings;
-}
-
-export async function getAboutSettings(): Promise<Record<string, string>> {
-  try {
-    const pool = getPool();
-    const [rows] = await pool.query("SELECT setting_key, setting_value FROM site_settings");
-    const list = rows as { setting_key: string; setting_value: string }[];
-    if (list.length > 0) {
-      const map = { ...defaultAboutSettings };
-      for (const row of list) {
-        if (row.setting_key in defaultAboutSettings) map[row.setting_key] = row.setting_value;
-      }
-      return map;
-    }
-  } catch {
-    // fall through to static fallback
-  }
-  return defaultAboutSettings;
-}
-
-export async function getServicesData(): Promise<ServiceRow[]> {
+export const getHeroSettings = cache(async (): Promise<Record<string, string>> => {
+  const keys = Object.keys(defaultHeroSettings);
   try {
     const pool = getPool();
     const [rows] = await pool.query(
-      "SELECT id, title, copy, image, sort_order FROM services ORDER BY sort_order ASC, id ASC"
+      "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (:keys)",
+      { keys }
     );
-    const list = rows as ServiceRow[];
-    if (list.length > 0) return list;
+    const list = rows as { setting_key: string; setting_value: string }[];
+    const map = { ...defaultHeroSettings };
+    for (const row of list) {
+      if (row.setting_key in defaultHeroSettings) map[row.setting_key] = row.setting_value;
+    }
+    return map;
   } catch {
-    // fall through to static fallback
+    return defaultHeroSettings;
   }
-  return staticServices.map((s, i) => ({ id: -1 - i, ...s, sort_order: i }));
-}
+});
 
-export async function getSpotlightData(): Promise<SpotlightRow[]> {
+export const getAboutSettings = cache(async (): Promise<Record<string, string>> => {
+  const keys = Object.keys(defaultAboutSettings);
   try {
     const pool = getPool();
     const [rows] = await pool.query(
-      "SELECT id, couple, type, location, image, sort_order FROM spotlight ORDER BY sort_order ASC, id ASC"
+      "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (:keys)",
+      { keys }
     );
-    const list = rows as SpotlightRow[];
-    if (list.length > 0) return list;
+    const list = rows as { setting_key: string; setting_value: string }[];
+    const map = { ...defaultAboutSettings };
+    for (const row of list) {
+      if (row.setting_key in defaultAboutSettings) map[row.setting_key] = row.setting_value;
+    }
+    return map;
   } catch {
-    // fall through to static fallback
+    return defaultAboutSettings;
   }
-  return staticSpotlight.map((s, i) => ({ id: -1 - i, ...s, sort_order: i }));
-}
+});
 
-export async function getSpotlightById(id: number): Promise<SpotlightRow | null> {
+const fetchServicesData = unstable_cache(
+  async (): Promise<ServiceRow[]> => {
+    try {
+      const pool = getPool();
+      const [rows] = await pool.query(
+        "SELECT id, title, copy, image, sort_order FROM services ORDER BY sort_order ASC, id ASC"
+      );
+      const list = rows as ServiceRow[];
+      if (list.length > 0) return list;
+    } catch {
+      // fall through to static fallback
+    }
+    return staticServices.map((s, i) => ({ id: -1 - i, ...s, sort_order: i }));
+  },
+  ["services"],
+  PUBLIC_CACHE
+);
+
+export const getServicesData = cache(async (): Promise<ServiceRow[]> => fetchServicesData());
+
+/** Full portfolio list, or a capped list for home spotlight (pass limit). */
+const fetchSpotlightData = unstable_cache(
+  async (limitKey: string): Promise<SpotlightRow[]> => {
+    const capped = limitKey === "all" ? null : Number(limitKey);
+    try {
+      const pool = getPool();
+      const [rows] = await pool.query(
+        capped
+          ? "SELECT id, couple, type, location, image, sort_order FROM spotlight ORDER BY sort_order ASC, id ASC LIMIT :limit"
+          : "SELECT id, couple, type, location, image, sort_order FROM spotlight ORDER BY sort_order ASC, id ASC",
+        capped ? { limit: capped } : undefined
+      );
+      const list = rows as SpotlightRow[];
+      if (list.length > 0) return list;
+    } catch {
+      // fall through to static fallback
+    }
+    const fallback = staticSpotlight.map((s, i) => ({ id: -1 - i, ...s, sort_order: i }));
+    return capped ? fallback.slice(0, capped) : fallback;
+  },
+  ["spotlight"],
+  PUBLIC_CACHE
+);
+
+export const getSpotlightData = cache(async (limit?: number): Promise<SpotlightRow[]> => {
+  const limitKey =
+    typeof limit === "number" && limit > 0 ? String(Math.floor(limit)) : "all";
+  return fetchSpotlightData(limitKey);
+});
+
+export const getSpotlightById = cache(async (id: number): Promise<SpotlightRow | null> => {
   try {
     const pool = getPool();
     const [rows] = await pool.query(
@@ -143,11 +177,15 @@ export async function getSpotlightById(id: number): Promise<SpotlightRow | null>
   } catch {
     // fall through
   }
-  const all = await getSpotlightData();
-  return all.find((s) => s.id === id) ?? null;
-}
+  // Static seed rows use negative ids — only then scan the fallback list.
+  if (id < 0) {
+    const all = await getSpotlightData();
+    return all.find((s) => s.id === id) ?? null;
+  }
+  return null;
+});
 
-export async function getShootImages(spotlightId: number): Promise<ShootImage[]> {
+export const getShootImages = cache(async (spotlightId: number): Promise<ShootImage[]> => {
   try {
     const pool = getPool();
     const [rows] = await pool.query(
@@ -158,24 +196,30 @@ export async function getShootImages(spotlightId: number): Promise<ShootImage[]>
   } catch {
     return [];
   }
-}
+});
 
-export async function getPackagesData(): Promise<PackageRow[]> {
-  try {
-    const pool = getPool();
-    const [rows] = await pool.query(
-      "SELECT id, category, name, subtitle, price, badge, features, is_featured, sort_order FROM packages ORDER BY sort_order ASC, id ASC"
-    );
-    const list = rows as PackageRow[];
-    if (list.length > 0) {
-      // DECIMAL columns come back as strings from mysql2
-      return list.map((p) => ({ ...p, price: Number(p.price) }));
+const fetchPackagesData = unstable_cache(
+  async (): Promise<PackageRow[]> => {
+    try {
+      const pool = getPool();
+      const [rows] = await pool.query(
+        "SELECT id, category, name, subtitle, price, badge, features, is_featured, sort_order FROM packages ORDER BY sort_order ASC, id ASC"
+      );
+      const list = rows as PackageRow[];
+      if (list.length > 0) {
+        // DECIMAL columns come back as strings from mysql2
+        return list.map((p) => ({ ...p, price: Number(p.price) }));
+      }
+    } catch {
+      // fall through to static fallback
     }
-  } catch {
-    // fall through to static fallback
-  }
-  return staticPackages.map((p, i) => ({ id: -1 - i, ...p, sort_order: i }));
-}
+    return staticPackages.map((p, i) => ({ id: -1 - i, ...p, sort_order: i }));
+  },
+  ["packages"],
+  PUBLIC_CACHE
+);
+
+export const getPackagesData = cache(async (): Promise<PackageRow[]> => fetchPackagesData());
 
 function block(
   group: PageBlockGroup,
@@ -241,30 +285,51 @@ function fallbackPageBlocks(group: PageBlockGroup): PageBlock[] {
   ];
 }
 
-export async function getSingletonBlock(
+export const getSingletonBlock = cache(async (
   group: "cta" | "contact_hero" | "menu"
-): Promise<PageBlock> {
+): Promise<PageBlock> => {
   const rows = await getPageBlocks(group);
   const row = rows[0] ?? fallbackPageBlocks(group)[0];
   if (!row) throw new Error(`Missing page block: ${group}`);
   return row;
-}
+});
 
-export async function getPageBlocks(group: PageBlockGroup): Promise<PageBlock[]> {
-  try {
-    const pool = getPool();
-    const [rows] = await pool.query(
-      `SELECT id, group_key, slot_key, eyebrow, title, body, image, sort_order
-       FROM page_blocks WHERE group_key = :group
-       ORDER BY sort_order ASC, id ASC`,
-      { group }
-    );
-    const list = rows as PageBlock[];
-    if (list.length > 0) return list;
-  } catch {
-    // fall through to static fallback
-  }
-  return fallbackPageBlocks(group);
+const fetchPageBlocks = unstable_cache(
+  async (group: PageBlockGroup): Promise<PageBlock[]> => {
+    try {
+      const pool = getPool();
+      const [rows] = await pool.query(
+        `SELECT id, group_key, slot_key, eyebrow, title, body, image, sort_order
+         FROM page_blocks WHERE group_key = :group
+         ORDER BY sort_order ASC, id ASC`,
+        { group }
+      );
+      const list = rows as PageBlock[];
+      if (list.length > 0) return list;
+    } catch {
+      // fall through to static fallback
+    }
+    return fallbackPageBlocks(group);
+  },
+  ["page-blocks"],
+  PUBLIC_CACHE
+);
+
+export const getPageBlocks = cache(async (group: PageBlockGroup): Promise<PageBlock[]> =>
+  fetchPageBlocks(group)
+);
+
+/** Parallel cached reads for multiple page_block groups (home). */
+export async function getPageBlocksMany(
+  groups: PageBlockGroup[]
+): Promise<Record<PageBlockGroup, PageBlock[]>> {
+  const unique = Array.from(new Set(groups));
+  const rows = await Promise.all(unique.map((g) => getPageBlocks(g)));
+  const out = {} as Record<PageBlockGroup, PageBlock[]>;
+  unique.forEach((g, i) => {
+    out[g] = rows[i];
+  });
+  return out;
 }
 
 function staticShutterFrames(): ShutterFrame[] {
@@ -278,28 +343,56 @@ function staticShutterFrames(): ShutterFrame[] {
   }));
 }
 
-export async function getShutterFrames(): Promise<ShutterFrame[]> {
-  try {
-    const pool = getPool();
-    const [rows] = await pool.query(
-      "SELECT id, title, category, image, featured, sort_order FROM shutter_frames ORDER BY sort_order ASC, id ASC"
-    );
-    const list = rows as ShutterFrame[];
-    if (list.length > 0) return list;
-  } catch {
-    // fall through to static fallback
-  }
-  return staticShutterFrames();
-}
+const fetchShutterFrames = unstable_cache(
+  async (): Promise<ShutterFrame[]> => {
+    try {
+      const pool = getPool();
+      const [rows] = await pool.query(
+        "SELECT id, title, category, image, featured, sort_order FROM shutter_frames ORDER BY sort_order ASC, id ASC"
+      );
+      const list = rows as ShutterFrame[];
+      if (list.length > 0) return list;
+    } catch {
+      // fall through to static fallback
+    }
+    return staticShutterFrames();
+  },
+  ["shutter-frames"],
+  PUBLIC_CACHE
+);
+
+export const getShutterFrames = cache(async (): Promise<ShutterFrame[]> => fetchShutterFrames());
 
 /** First 5 featured frames in order; if none are featured, the first 5 frames. */
-export async function getFeaturedShutterFrames(): Promise<ShutterFrame[]> {
-  const all = await getShutterFrames();
-  const featured = all.filter((f) => Boolean(f.featured));
-  return (featured.length > 0 ? featured : all).slice(0, 5);
-}
+const fetchFeaturedShutterFrames = unstable_cache(
+  async (): Promise<ShutterFrame[]> => {
+    try {
+      const pool = getPool();
+      const [featuredRows] = await pool.query(
+        "SELECT id, title, category, image, featured, sort_order FROM shutter_frames WHERE featured = 1 ORDER BY sort_order ASC, id ASC LIMIT 5"
+      );
+      const featured = featuredRows as ShutterFrame[];
+      if (featured.length > 0) return featured;
 
-export async function getShutterServices(): Promise<ShutterService[]> {
+      const [rows] = await pool.query(
+        "SELECT id, title, category, image, featured, sort_order FROM shutter_frames ORDER BY sort_order ASC, id ASC LIMIT 5"
+      );
+      const list = rows as ShutterFrame[];
+      if (list.length > 0) return list;
+    } catch {
+      // fall through to static fallback
+    }
+    return staticShutterFrames().slice(0, 5);
+  },
+  ["shutter-frames-featured"],
+  PUBLIC_CACHE
+);
+
+export const getFeaturedShutterFrames = cache(async (): Promise<ShutterFrame[]> =>
+  fetchFeaturedShutterFrames()
+);
+
+export const getShutterServices = cache(async (): Promise<ShutterService[]> => {
   try {
     const pool = getPool();
     const [rows] = await pool.query(
@@ -311,23 +404,31 @@ export async function getShutterServices(): Promise<ShutterService[]> {
     // fall through to static fallback
   }
   return staticShutterServicesContent.map((s, i) => ({ id: -1 - i, ...s, sort_order: i }));
-}
+});
 
-export async function getShutterSettings(): Promise<ShutterSettings> {
-  try {
-    const pool = getPool();
-    const [rows] = await pool.query(
-      "SELECT setting_key, setting_value FROM site_settings WHERE setting_key LIKE 'shutter\\_%'"
-    );
-    const list = rows as { setting_key: string; setting_value: string }[];
-    const map: ShutterSettings = { ...shutterSettingsDefaults };
-    for (const row of list) {
-      if (row.setting_key in shutterSettingsDefaults && row.setting_value.trim() !== "") {
-        map[row.setting_key as keyof ShutterSettings] = row.setting_value;
+const fetchShutterSettings = unstable_cache(
+  async (): Promise<ShutterSettings> => {
+    try {
+      const pool = getPool();
+      const [rows] = await pool.query(
+        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key LIKE 'shutter\\_%'"
+      );
+      const list = rows as { setting_key: string; setting_value: string }[];
+      const map: ShutterSettings = { ...shutterSettingsDefaults };
+      for (const row of list) {
+        if (row.setting_key in shutterSettingsDefaults && row.setting_value.trim() !== "") {
+          map[row.setting_key as keyof ShutterSettings] = row.setting_value;
+        }
       }
+      return map;
+    } catch {
+      return { ...shutterSettingsDefaults };
     }
-    return map;
-  } catch {
-    return { ...shutterSettingsDefaults };
-  }
-}
+  },
+  ["shutter-settings"],
+  PUBLIC_CACHE
+);
+
+export const getShutterSettings = cache(async (): Promise<ShutterSettings> =>
+  fetchShutterSettings()
+);

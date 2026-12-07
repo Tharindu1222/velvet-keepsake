@@ -5,12 +5,13 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { prefersReducedMotion } from "@/components/shutter/ShutterMotion";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
 type Props = {
   children: string;
-  as?: "h1" | "h2";
+  as?: "h1" | "h2" | "h3";
   className?: string;
   delay?: number;
   /** Reveal immediately (e.g. above-the-fold) instead of on scroll into view */
@@ -28,7 +29,7 @@ export default function SplitHeading({
 
   useGSAP(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || prefersReducedMotion()) return;
 
     const split = new SplitText(el, {
       type: "words",
@@ -60,18 +61,11 @@ export default function SplitHeading({
   }, [children, delay, immediate]);
 
   const mergedClassName = `inline-block overflow-hidden [&_.split-word]:inline-block ${className}`;
-
-  if (as === "h1") {
-    return (
-      <h1 ref={ref} className={mergedClassName}>
-        {children}
-      </h1>
-    );
-  }
+  const Tag = as;
 
   return (
-    <h2 ref={ref} className={mergedClassName}>
+    <Tag ref={ref} className={mergedClassName}>
       {children}
-    </h2>
+    </Tag>
   );
 }

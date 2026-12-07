@@ -1,11 +1,12 @@
 import { LuxuryFadeIn } from "@/components/LuxuryFadeIn";
+import DensePageDock from "@/components/DensePageDock";
 import PageHero from "@/components/home/PageHero";
 import { CONTAINER } from "@/components/home/styles";
 import { getSpotlightData } from "@/lib/data";
 import Image from "next/image";
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = {
   title: "Portfolio",
@@ -40,42 +41,69 @@ export default async function PortfolioPage() {
       />
 
       <section className={CONTAINER}>
-        <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 lg:gap-x-16">
-          {spotlight.map((item, i) => (
-            <LuxuryFadeIn key={item.id} delay={(i % 2) * 0.08}>
+        {spotlight.length === 0 ? (
+          <div className="rounded-2xl border border-white/15 px-6 py-16 text-center">
+            <p className="font-display text-3xl text-white">No shoots yet</p>
+            <p className="mx-auto mt-3 max-w-md text-base text-white/75">
+              New work is on the way. Browse packages or inquire about a date.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-4">
               <Link
-                href={`/portfolio/${item.id}`}
-                className="group relative block aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-[#141414]"
+                href="/packages"
+                className="inline-flex items-center rounded-lg border border-white/20 px-6 py-3 text-base text-white transition hover:bg-[#202622]"
               >
-                <Image
-                  src={item.image}
-                  alt={item.couple}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="scale-105 object-cover transition duration-700 ease-out group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/20" />
-
-                <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-black/30 px-3 py-1.5 text-[13px] text-white backdrop-blur-sm">
-                  <PinIcon />
-                  {item.location}
-                </div>
-
-                <div className="absolute right-5 top-5 flex h-14 w-14 items-center justify-center rounded-full border border-white text-xl text-white transition duration-500 group-hover:bg-[#202622]">
-                  <span aria-hidden>↗</span>
-                </div>
-
-                <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <p className="font-display text-base italic lowercase text-white/75">
-                    {item.type}
-                  </p>
-                  <h2 className="mt-1 font-display text-3xl text-white">{item.couple}</h2>
-                </div>
+                View packages
               </Link>
-            </LuxuryFadeIn>
-          ))}
-        </div>
+              <Link
+                href="/contact"
+                className="inline-flex items-center rounded-lg border border-white/20 px-6 py-3 text-base text-white transition hover:bg-[#202622]"
+              >
+                Inquire
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 lg:gap-x-16">
+            {spotlight.map((item, i) => (
+              <LuxuryFadeIn key={item.id} delay={(i % 2) * 0.08}>
+                <Link
+                  href={`/portfolio/${item.id}`}
+                  className="group relative block aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <Image
+                    src={item.image}
+                    alt={item.couple}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="scale-105 object-cover transition duration-700 ease-out group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/20" />
+
+                  <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full bg-black/30 px-3 py-1.5 text-[13px] text-white backdrop-blur-sm">
+                    <PinIcon />
+                    {item.location}
+                  </div>
+
+                  <div className="absolute right-5 top-5 flex h-14 w-14 items-center justify-center rounded-full border border-white text-xl text-white transition duration-500 group-hover:bg-[#202622]">
+                    <span aria-hidden>↗</span>
+                  </div>
+
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    <p className="font-display text-base italic lowercase text-white/75">
+                      {item.type}
+                    </p>
+                    <h2 className="mt-1 font-display text-3xl text-white">{item.couple}</h2>
+                  </div>
+                </Link>
+              </LuxuryFadeIn>
+            ))}
+          </div>
+        )}
       </section>
+      {spotlight.length > 4 && (
+        <DensePageDock hideNearId="portfolio-end" />
+      )}
+      <div id="portfolio-end" className="h-px w-full" aria-hidden />
     </div>
   );
 }

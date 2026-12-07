@@ -4,6 +4,7 @@ import { getPool } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { handleRouteError, jsonError, parsePositiveIntId } from "@/lib/api";
 import { deleteById, updateById } from "@/lib/crud";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { pageBlockUpdateSchema, readJsonBody } from "@/lib/schemas";
 
 type Params = { params: Promise<{ id: string }> };
@@ -29,6 +30,7 @@ export async function PUT(request: Request, { params }: Params) {
     const body = pageBlockUpdateSchema(group).parse(await readJsonBody(request));
     const affected = await updateById("page_blocks", id, body);
     if (affected === 0) return jsonError("Not found", 404);
+    revalidatePublicSite();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, "Could not update page block");
@@ -56,6 +58,7 @@ export async function DELETE(_request: Request, { params }: Params) {
 
     const affected = await deleteById("page_blocks", id);
     if (affected === 0) return jsonError("Not found", 404);
+    revalidatePublicSite();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, "Could not delete page block");

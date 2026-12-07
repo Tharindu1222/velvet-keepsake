@@ -14,6 +14,8 @@ export const metadata = {
   title: "Contact",
 };
 
+const SEE_OUR_WORK_LIMIT = 3;
+
 const iconProps = {
   viewBox: "0 0 24 24",
   fill: "none",
@@ -189,12 +191,12 @@ export default async function ContactPage() {
         </div>
 
         <ul className="mt-14 grid gap-6 md:grid-cols-3">
-          {categories.slice(0, 3).map((slide, i) => (
+          {categories.slice(0, SEE_OUR_WORK_LIMIT).map((slide, i) => (
             <li key={slide.id}>
               <LuxuryFadeIn delay={i * 0.08}>
                 <Link
                   href="/portfolio"
-                  className="group relative block aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-[#141414]"
+                  className="group relative block aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <Image
                     src={slide.image}
